@@ -1,5 +1,6 @@
 package com.myclinic.app.ui.patients
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.myclinic.shared.resources.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,7 +38,13 @@ import com.myclinic.domain.record.VitalSign
 
 /** Allergy alert shown at the top of every patient screen. Red when any allergy is recorded. */
 @Composable
-fun AllergyBanner(allergies: List<Allergy>, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+fun AllergyBanner(
+    allergies: List<Allergy>,
+    modifier: Modifier = Modifier,
+    /** One line (ending in "…" if long): for the bar that stays at the top while scrolling. */
+    compact: Boolean = false,
+    onClick: (() -> Unit)? = null,
+) {
     val hasAllergies = allergies.isNotEmpty()
     val language = currentAppLanguage()
     val text = if (hasAllergies) {
@@ -59,7 +66,7 @@ fun AllergyBanner(allergies: List<Allergy>, modifier: Modifier = Modifier, onCli
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
     ) {
         Row(
-            Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            Modifier.padding(horizontal = 16.dp, vertical = if (compact) 6.dp else 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -68,6 +75,8 @@ fun AllergyBanner(allergies: List<Allergy>, modifier: Modifier = Modifier, onCli
                 text,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = if (hasAllergies) FontWeight.Bold else FontWeight.Normal,
+                maxLines = if (compact) 1 else Int.MAX_VALUE,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

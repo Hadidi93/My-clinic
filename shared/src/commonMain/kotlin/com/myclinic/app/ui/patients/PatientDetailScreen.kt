@@ -1,152 +1,80 @@
 package com.myclinic.app.ui.patients
 
+import com.myclinic.app.ui.components.CollapsingHeader
 import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.shared.resources.*
-import com.myclinic.app.ui.components.rememberFileSharer
 import org.koin.compose.viewmodel.koinViewModel
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.foundation.clickable
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.foundation.layout.Arrangement
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.foundation.layout.Column
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.foundation.layout.PaddingValues
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.foundation.layout.Row
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.foundation.layout.fillMaxSize
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.foundation.layout.fillMaxWidth
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.foundation.layout.heightIn
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.foundation.layout.padding
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.foundation.lazy.LazyColumn
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.foundation.lazy.items
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material.icons.Icons
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material.icons.filled.Replay
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material.icons.filled.TaskAlt
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material.icons.filled.Add
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material.icons.filled.Edit
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material.icons.filled.MoreVert
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material3.AlertDialog
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material3.Card
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material3.AssistChip
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material.icons.filled.Forum
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material.icons.filled.History
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material.icons.filled.PictureAsPdf
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material.icons.filled.SwapHoriz
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.foundation.layout.FlowRow
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material3.DropdownMenu
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material3.DropdownMenuItem
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material3.ExperimentalMaterial3Api
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material3.Icon
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material3.IconButton
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material3.MaterialTheme
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material3.PrimaryTabRow
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material3.Scaffold
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material3.Tab
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material3.Text
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material3.TextButton
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.material3.TopAppBar
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.runtime.Composable
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.runtime.getValue
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.runtime.mutableIntStateOf
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.runtime.mutableStateOf
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.runtime.remember
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.runtime.saveable.rememberSaveable
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.runtime.setValue
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.ui.Alignment
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.ui.Modifier
-import com.myclinic.app.ui.components.rememberFileSharer
 import org.jetbrains.compose.resources.stringResource
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.ui.semantics.heading
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.ui.semantics.semantics
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.ui.text.style.TextOverflow
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.ui.unit.dp
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.app.ui.components.FullScreenLoading
-import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.app.ui.components.message
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.runtime.LaunchedEffect
-import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.app.ui.components.MessageCard
-import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.app.ui.components.SecureScreen
-import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.app.ui.components.TouchTarget
-import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.app.ui.components.currentAppLanguage
-import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.domain.forms.ChronicDiseases
-import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.domain.forms.PreopChecklist
-import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.domain.forms.Vocabulary
-import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.domain.record.PatientRecord
-import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.domain.record.RecordTable
-import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.domain.model.RecordSection
-import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.domain.record.InvestigationRules
-import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.domain.record.LabValueFormatter
-import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.domain.record.VitalsFormatter
-import com.myclinic.app.ui.components.rememberFileSharer
 import org.jetbrains.compose.resources.pluralStringResource
-import com.myclinic.app.ui.components.rememberFileSharer
 import androidx.compose.ui.text.font.FontWeight
 
 /**
@@ -187,8 +115,19 @@ fun PatientDetailScreen(
         Scaffold(
             topBar = {
                 TopAppBar(
+                    // Always visible: name, and age · diagnosis under it.
                     title = {
-                        Text(record?.patient?.fullName.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Column {
+                            Text(record?.patient?.fullName.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            val summary = listOfNotNull(
+                                state.ageYears?.let { stringResource(Res.string.age_years_short, it) },
+                                record?.patient?.primaryDiagnosis?.takeIf { it.isNotBlank() },
+                            ).joinToString(" · ")
+                            if (summary.isNotEmpty()) {
+                                Text(summary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
                     },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
@@ -230,31 +169,47 @@ fun PatientDetailScreen(
                     modifier = Modifier.padding(padding).padding(24.dp),
                     style = MaterialTheme.typography.bodyLarge,
                 )
-                else -> Column(Modifier.fillMaxSize().padding(padding)) {
-                    AllergyBanner(record.allergies, onClick = {
-                        onEdit(record.patient.id, RecordTable.ALLERGIES, null)
-                    })
-                    PatientHeader(state)
-                    if (!record.patient.isDeleted) {
-                        PatientActions(
-                            isOwner = state.isOwner,
-                            discharged = record.patient.isDischarged,
-                            onDischarge = { if (record.patient.isDischarged) viewModel.setDischarged(false) else confirmDischarge = true },
-                            onConsult = { onConsult(record.patient.id) },
-                            onRefer = { onRefer(record.patient.id) },
-                            onOpenReferrals = onOpenReferrals,
-                            onEndComanagement = { confirmEnd = true },
-                            onAccessLog = { onOpenAccessLog(record.patient.id) },
-                            onExport = { confirmExport = true },
-                            working = endState.working || exportState.working,
-                        )
-                    }
-                    PrimaryTabRow(selectedTabIndex = tab) {
-                        listOf(Res.string.tab_record, Res.string.tab_timeline, Res.string.tab_vitals).forEachIndexed { i, label ->
-                            Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(label)) },
-                                modifier = Modifier.heightIn(min = TouchTarget))
+                else -> CollapsingHeader(
+                    Modifier.fillMaxSize().padding(padding),
+                    // Allergies stay in view on every part of the record.
+                    pinnedTop = {
+                        if (record.allergies.isNotEmpty()) {
+                            AllergyBanner(record.allergies, compact = true, onClick = {
+                                onEdit(record.patient.id, RecordTable.ALLERGIES, null)
+                            })
                         }
-                    }
+                    },
+                    header = {
+                        Column {
+                            if (record.allergies.isEmpty()) {
+                                AllergyBanner(record.allergies, onClick = { onEdit(record.patient.id, RecordTable.ALLERGIES, null) })
+                            }
+                            PatientHeader(state)
+                            if (!record.patient.isDeleted) {
+                                PatientActions(
+                                    isOwner = state.isOwner,
+                                    discharged = record.patient.isDischarged,
+                                    onDischarge = { if (record.patient.isDischarged) viewModel.setDischarged(false) else confirmDischarge = true },
+                                    onConsult = { onConsult(record.patient.id) },
+                                    onRefer = { onRefer(record.patient.id) },
+                                    onOpenReferrals = onOpenReferrals,
+                                    onEndComanagement = { confirmEnd = true },
+                                    onAccessLog = { onOpenAccessLog(record.patient.id) },
+                                    onExport = { confirmExport = true },
+                                    working = endState.working || exportState.working,
+                                )
+                            }
+                        }
+                    },
+                    pinnedBottom = {
+                        PrimaryTabRow(selectedTabIndex = tab) {
+                            listOf(Res.string.tab_record, Res.string.tab_timeline, Res.string.tab_vitals).forEachIndexed { i, label ->
+                                Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(label)) },
+                                    modifier = Modifier.heightIn(min = TouchTarget))
+                            }
+                        }
+                    },
+                ) {
                     val editable = !record.patient.isDeleted
                     val edit: (RecordTable, String?) -> Unit = { t, id -> if (editable) onEdit(record.patient.id, t, id) }
                     when (tab) {
