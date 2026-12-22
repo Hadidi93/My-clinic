@@ -153,6 +153,7 @@ fun RecordSection.label(): String = stringResource(
         RecordSection.EXAMINATION -> Res.string.section_examination
         RecordSection.INVESTIGATIONS -> Res.string.section_investigations
         RecordSection.SURGICAL_CARE -> Res.string.section_surgical_care
+        RecordSection.DOCUMENTS -> Res.string.section_documents
     },
 )
 

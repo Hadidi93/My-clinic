@@ -1,5 +1,7 @@
 package com.myclinic.app.ui.patients
 
+import androidx.compose.material.icons.filled.Image
+import com.myclinic.domain.record.Attachment
 import com.myclinic.app.ui.components.CollapsingHeader
 import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.shared.resources.*
@@ -90,6 +92,7 @@ fun PatientDetailScreen(
     onRefer: (patientId: String) -> Unit,
     onOpenReferrals: () -> Unit,
     onOpenAccessLog: (patientId: String) -> Unit,
+    onOpenFile: (Attachment) -> Unit,
     viewModel: PatientDetailViewModel = koinViewModel(),
 ) {
     val exportState by viewModel.exportState.collectAsStateWithLifecycle()
@@ -213,7 +216,8 @@ fun PatientDetailScreen(
                     val editable = !record.patient.isDeleted
                     val edit: (RecordTable, String?) -> Unit = { t, id -> if (editable) onEdit(record.patient.id, t, id) }
                     when (tab) {
-                        0 -> RecordTab(record, editable, edit, onOpenInvestigation = { onOpenInvestigation(record.patient.id, it) })
+                        0 -> RecordTab(record, editable, edit, onOpenInvestigation = { onOpenInvestigation(record.patient.id, it) },
+                            onOpenFile = onOpenFile)
                         1 -> TimelineTab(state.timeline, onOpen = { t, id ->
                             when (t) {
                                 RecordTable.INVESTIGATION_REQUESTS -> onOpenInvestigation(record.patient.id, id)
@@ -379,6 +383,7 @@ internal fun RecordTab(
     editable: Boolean,
     onEdit: (RecordTable, String?) -> Unit,
     onOpenInvestigation: (String) -> Unit,
+    onOpenFile: (Attachment) -> Unit,
     visibleSections: Set<RecordSection>? = null,
 ) {
     fun visible(section: RecordSection) = visibleSections == null || section in visibleSections
@@ -453,6 +458,9 @@ internal fun RecordTab(
         }
         items(afterInvestigations, key = { it.first.tableName }) { (table, lines) ->
             RecordSectionCard(record, table, lines, editable, onEdit)
+        }
+        if (visible(RecordSection.DOCUMENTS)) {
+            item(key = "documents") { DocumentsCard(record.documents, editable, onEdit, onOpenFile) }
         }
     }
 }
@@ -543,6 +551,61 @@ private fun InvestigationsCard(
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
+                }
+            }
+        }
+    }
+}
+
+/** Photos/PDFs of written papers. Tapping one opens it; the pencil changes its type, date or note. */
+@Composable
+private fun DocumentsCard(
+    documents: List<Attachment>,
+    editable: Boolean,
+    onEdit: (RecordTable, String?) -> Unit,
+    onOpenFile: (Attachment) -> Unit,
+) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(vertical = 8.dp)) {
+            Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(Res.string.section_documents), style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).semantics { heading() })
+                if (editable) {
+                    TextButton(onClick = { onEdit(RecordTable.ATTACHMENTS, null) }, modifier = Modifier.heightIn(min = TouchTarget)) {
+                        Icon(Icons.Filled.Add, contentDescription = null)
+                        Text(stringResource(Res.string.add_entry))
+                    }
+                }
+            }
+            if (documents.isEmpty()) {
+                Text(
+                    stringResource(if (editable) Res.string.documents_empty else Res.string.no_entries),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+            documents.forEach { d ->
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = TouchTarget).clickable { onOpenFile(d) }
+                        .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(if (d.isPdf) Icons.Filled.PictureAsPdf else Icons.Filled.Image, contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary)
+                    Column(Modifier.weight(1f)) {
+                        Text(optionLabel(d.docType).orEmpty(), style = MaterialTheme.typography.bodyLarge)
+                        val detail = listOfNotNull(formatDate(d.docDate), d.caption?.takeIf { it.isNotBlank() }).joinToString(" · ")
+                        if (detail.isNotEmpty()) {
+                            Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    if (editable) {
+                        IconButton(onClick = { onEdit(RecordTable.ATTACHMENTS, d.id) }) {
+                            Icon(Icons.Filled.Edit, contentDescription = stringResource(Res.string.document_edit_title))
+                        }
+                    }
                 }
             }
         }

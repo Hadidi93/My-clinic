@@ -147,8 +147,9 @@ object ConsultRules {
     fun tablesFor(sections: Set<RecordSection>): List<RecordTable> =
         RecordTable.entries.filter { t ->
             t != RecordTable.PATIENTS && when (t) {
-                // Files belong to investigations (results) or surgical care (wound photos).
-                RecordTable.ATTACHMENTS -> RecordSection.INVESTIGATIONS in sections || RecordSection.SURGICAL_CARE in sections
+                // Files belong to investigations (results), surgical care (wound photos) or documents.
+                RecordTable.ATTACHMENTS -> RecordSection.INVESTIGATIONS in sections ||
+                    RecordSection.SURGICAL_CARE in sections || RecordSection.DOCUMENTS in sections
                 else -> t.section in sections
             }
         }

@@ -163,6 +163,7 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                 onRefer = { nav.navigate(NewReferralRoute(it)) },
                 onOpenReferrals = { nav.navigate(ReferralsRoute) },
                 onOpenAccessLog = { nav.navigate(AccessLogRoute(it)) },
+                onOpenFile = { nav.navigate(it.viewerRoute()) },
             )
         }
         composable<AccessLogRoute> {

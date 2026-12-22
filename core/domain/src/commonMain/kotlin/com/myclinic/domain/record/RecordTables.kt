@@ -24,7 +24,7 @@ enum class RecordTable(val tableName: String, val section: RecordSection) {
     INVESTIGATION_REQUESTS("investigation_requests", RecordSection.INVESTIGATIONS),
     INVESTIGATION_RESULTS("investigation_results", RecordSection.INVESTIGATIONS),
 
-    /** Photos and PDFs. Their section depends on what they belong to (results or wound photos). */
+    /** Photos and PDFs. Their section depends on what they belong to (results, wound photos or documents). */
     ATTACHMENTS("attachments", RecordSection.INVESTIGATIONS);
 
     companion object {

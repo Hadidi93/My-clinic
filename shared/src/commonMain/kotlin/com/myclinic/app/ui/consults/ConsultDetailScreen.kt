@@ -447,7 +447,7 @@ private fun SharedRecord(state: ConsultDetailUiState, consult: ConsultSummary, o
                 HorizontalDivider()
             }
             Box(Modifier.weight(1f)) {
-                RecordTab(record, editable = false, onEdit = { _, _ -> }, onOpenInvestigation = { },
+                RecordTab(record, editable = false, onEdit = { _, _ -> }, onOpenInvestigation = { }, onOpenFile = onOpenFile,
                     visibleSections = consult.sharedSections)
             }
         }

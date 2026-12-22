@@ -245,6 +245,7 @@ Consult screen.
 | `examination` | `examinations` |
 | `investigations` | `investigation_requests`, `investigation_results`, their `attachments` |
 | `surgical_care` | `surgical_cases`, `postop_followups`, wound-photo `attachments` |
+| `documents` | photos/PDFs of written papers: `attachments` with a `doc_type` (migration 13) |
 
 ## Security model in plain words
 
@@ -266,7 +267,8 @@ Consult screen.
    - that section was ticked
    - the consult isn't revoked, closed or expired
    - their account is verified
-   - identifiers are never visible through an anonymized consult
+   - identifiers and written documents (which usually show the name) are never
+     visible through an anonymized consult
    - the patient's name, age and sex come with every consult that is not
      anonymized (migration 11); ID, file number, phone and address need the
      "Personal data" section

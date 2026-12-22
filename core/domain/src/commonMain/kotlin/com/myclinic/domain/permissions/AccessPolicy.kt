@@ -63,7 +63,7 @@ object AccessPolicy {
      *  - The owner and accepted co-managers can read the whole record.
      *  - Anyone else needs an active consult that includes the section, and a
      *    verified account (unverified doctors never receive shared data).
-     *  - Personal identifiers are never visible through an anonymized consult.
+     *  - Personal identifiers and written documents are never visible through an anonymized consult.
      */
     fun canReadSection(
         viewer: Doctor,
@@ -79,7 +79,7 @@ object AccessPolicy {
             grant.consultantId == viewer.id &&
                 isGrantActive(grant, patient, now) &&
                 section in grant.sections &&
-                !(section == RecordSection.IDENTIFIERS && grant.anonymized)
+                !(section.revealsIdentity && grant.anonymized)
         }
     }
 

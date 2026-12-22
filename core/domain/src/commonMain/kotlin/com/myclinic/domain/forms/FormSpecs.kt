@@ -1,5 +1,6 @@
 package com.myclinic.domain.forms
 
+import com.myclinic.domain.record.DocumentTypes
 import com.myclinic.domain.record.RecordTable
 
 /** How a field is edited on screen. */
@@ -217,16 +218,23 @@ object FormSpecs {
         ),
     )
 
-    /** Files are added from the result or follow-up screen; only the caption is edited as a form. */
-    val ATTACHMENT = FormSpec(
+    /**
+     * Written papers (prescription, history sheet...): one row per photo/PDF.
+     * Files of results and follow-ups are added from those forms instead.
+     */
+    val DOCUMENT = FormSpec(
         RecordTable.ATTACHMENTS,
-        listOf(FieldSpec("caption", FieldType.TEXT, maxLength = 500)),
+        listOf(
+            FieldSpec("doc_type", FieldType.CHOICE, required = true, options = DocumentTypes.ALL, default = "prescription"),
+            FieldSpec("doc_date", FieldType.DATE, default = "today"),
+            FieldSpec("caption", FieldType.TEXT, maxLength = 500),
+        ),
     )
 
     val ALL: List<FormSpec> = listOf(
         PATIENT, COMPLAINT, CONDITION, SURGICAL_HISTORY, MEDICATION, ALLERGY,
         FAMILY_HISTORY, SOCIAL_HISTORY, EXAMINATION, SURGICAL_CASE, FOLLOWUP,
-        INVESTIGATION_REQUEST, INVESTIGATION_RESULT, ATTACHMENT,
+        INVESTIGATION_REQUEST, INVESTIGATION_RESULT, DOCUMENT,
     )
 
     fun forTable(table: RecordTable): FormSpec = ALL.first { it.table == table }

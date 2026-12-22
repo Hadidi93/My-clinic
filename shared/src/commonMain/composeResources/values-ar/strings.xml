@@ -533,4 +533,12 @@
         <item quantity="many">سيتم تصدير %1$d مريضًا</item>
         <item quantity="other">سيتم تصدير %1$d مريض</item>
     </plurals>
+    <string name="section_documents">المستندات</string>
+    <string name="documents_empty">صور أو ملفات PDF للوصفات المكتوبة أو أوراق التاريخ المرضي أو بيانات المريض.</string>
+    <string name="document_add_title">إضافة مستند</string>
+    <string name="document_edit_title">تعديل المستند</string>
+    <string name="document_files_help">صوّر الورقة وهي مفرودة في إضاءة جيدة ودون انعكاس الفلاش. يمكنك إضافة عدة صفحات. تُحذف بيانات الموقع من الصور.</string>
+    <string name="document_file_missing">أضف صورة واحدة أو ملف PDF على الأقل.</string>
+    <string name="consult_documents_warning">غالبًا ما تُظهر الأوراق المكتوبة اسم المريض أو رقمه القومي أو هاتفه. سيرى زميلك كل ما هو مكتوب فيها.</string>
+    <string name="consult_documents_hidden_name">لا يمكن مشاركة المستندات أثناء إخفاء الاسم، لأن الأوراق المكتوبة تُظهره عادةً.</string>
 </resources>

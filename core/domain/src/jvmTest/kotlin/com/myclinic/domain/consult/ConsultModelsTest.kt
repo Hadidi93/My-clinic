@@ -60,6 +60,8 @@ class ConsultModelsTest {
         assertFalse(RecordTable.PATIENTS in ConsultRules.tablesFor(setOf(RecordSection.IDENTIFIERS)))
         assertFalse(RecordTable.ATTACHMENTS in ConsultRules.tablesFor(setOf(RecordSection.MEDICATIONS)))
         assertTrue(RecordTable.ATTACHMENTS in ConsultRules.tablesFor(setOf(RecordSection.SURGICAL_CARE)))
+        assertEquals(listOf(RecordTable.ATTACHMENTS), ConsultRules.tablesFor(setOf(RecordSection.DOCUMENTS)))
+        assertFalse("papers are shared only when ticked", RecordSection.DOCUMENTS in ConsultRules.DEFAULT_SECTIONS)
     }
 
     @Test

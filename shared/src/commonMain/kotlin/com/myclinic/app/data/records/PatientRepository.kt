@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
@@ -60,6 +61,12 @@ interface PatientRepository {
 
     /** Attaches a photo/PDF to a result or a post-op follow-up. Works offline: the file uploads with the next sync. */
     suspend fun addAttachment(patientId: String, section: RecordSection, resultId: String?, followupId: String?, file: PickedFile): String
+
+    /**
+     * Adds a photo/PDF of a written paper (prescription, history sheet...) with
+     * the form [values] (type, date, note). Works offline like [addAttachment].
+     */
+    suspend fun addDocument(patientId: String, values: Map<String, String>, file: PickedFile): String
 
     /** The bytes of an attached file (from the phone if not uploaded yet). */
     suspend fun loadFile(storagePath: String): ByteArray
@@ -160,6 +167,23 @@ class CachedPatientRepository(
         resultId: String?,
         followupId: String?,
         file: PickedFile,
+    ): String = storeFile(patientId, section, file) {
+        put("result_id", resultId)
+        put("followup_id", followupId)
+        put("caption", JsonNull)
+    }
+
+    override suspend fun addDocument(patientId: String, values: Map<String, String>, file: PickedFile): String =
+        storeFile(patientId, RecordSection.DOCUMENTS, file) {
+            FormCodec.toJson(FormSpecs.DOCUMENT, values, JsonObject(emptyMap())).forEach { (key, value) -> put(key, value) }
+        }
+
+    /** Keeps the file (encrypted) for upload and creates its row; [details] adds what it belongs to. */
+    private suspend fun storeFile(
+        patientId: String,
+        section: RecordSection,
+        file: PickedFile,
+        details: JsonObjectBuilder.() -> Unit,
     ): String {
         val path = files.newPath(section.dbValue, patientId, file.mimeType)
         files.stage(path, file.bytes)
@@ -167,13 +191,11 @@ class CachedPatientRepository(
             RecordTable.ATTACHMENTS, patientId, null,
             buildJsonObject {
                 put("section", section.dbValue)
-                put("result_id", resultId)
-                put("followup_id", followupId)
                 put("storage_path", path)
                 put("mime_type", file.mimeType)
                 put("file_name", file.fileName)
-                put("caption", JsonNull)
                 put("taken_at", Clock.System.now().toString())
+                details()
             },
         )
     }

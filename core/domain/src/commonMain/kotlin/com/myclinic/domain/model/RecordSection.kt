@@ -18,7 +18,12 @@ enum class RecordSection(val dbValue: String) {
     EXAMINATION("examination"),
     INVESTIGATIONS("investigations"),
     /** Diagnosis, planned operation, pre-op checklist, operative notes, follow-up, wound photos. */
-    SURGICAL_CARE("surgical_care");
+    SURGICAL_CARE("surgical_care"),
+    /** Photos/PDFs of written papers: prescriptions, history sheets, patient data sheets. */
+    DOCUMENTS("documents");
+
+    /** Shows who the patient is (written papers usually carry the name): never part of an anonymized consult. */
+    val revealsIdentity: Boolean get() = this == IDENTIFIERS || this == DOCUMENTS
 
     companion object {
         fun fromDb(value: String): RecordSection? = entries.firstOrNull { it.dbValue == value }

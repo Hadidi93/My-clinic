@@ -101,6 +101,16 @@ class ConsultRequestValidatorTest {
     }
 
     @Test
+    fun `written documents cannot be shared while the name is hidden`() {
+        val docs = setOf(RecordSection.DOCUMENTS)
+        assertEquals(
+            listOf(ANONYMIZED_WITH_IDENTIFIERS),
+            ConsultRequestValidator.validate(owner, request(anonymize = true, sections = docs), today),
+        )
+        assertTrue(ConsultRequestValidator.validate(owner, request(anonymize = false, sections = docs), today).isEmpty())
+    }
+
+    @Test
     fun `duration must be between 1 and 90 days`() {
         listOf(0, -1, 91).forEach {
             assertEquals(listOf(INVALID_DURATION), ConsultRequestValidator.validate(owner, request(durationDays = it), today))

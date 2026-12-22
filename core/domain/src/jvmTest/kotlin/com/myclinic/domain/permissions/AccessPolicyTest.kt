@@ -88,6 +88,16 @@ class AccessPolicyTest {
     }
 
     @Test
+    fun `anonymized consult never exposes written documents, a named one does when ticked`() {
+        val sections = setOf(RecordSection.DOCUMENTS)
+        fun canRead(anonymized: Boolean) = AccessPolicy.canReadSection(
+            consultant, patient, RecordSection.DOCUMENTS, listOf(TestData.grant(sections = sections, anonymized = anonymized)), NOW,
+        )
+        assertFalse(canRead(anonymized = true))
+        assertTrue(canRead(anonymized = false))
+    }
+
+    @Test
     fun `consult for a different patient does not leak`() {
         val otherPatientGrant = TestData.grant(patientId = "patient-2")
         assertFalse(

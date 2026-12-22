@@ -95,7 +95,15 @@ fun EntryFormScreen(
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text(Vocabulary.section(viewModel.table).get(lang)) },
+                    title = {
+                        Text(
+                            when {
+                                !viewModel.isDocument -> Vocabulary.section(viewModel.table).get(lang)
+                                viewModel.isNew -> stringResource(Res.string.document_add_title)
+                                else -> stringResource(Res.string.document_edit_title)
+                            },
+                        )
+                    },
                     navigationIcon = {
                         IconButton(onClick = requestClose) {
                             Icon(Icons.Filled.Close, contentDescription = stringResource(Res.string.cancel))
@@ -177,7 +185,7 @@ fun EntryFormScreen(
                         }
                         if (viewModel.canAttachFiles) {
                             Text(stringResource(Res.string.files_title), style = MaterialTheme.typography.titleMedium)
-                            Text(stringResource(Res.string.files_help), style = MaterialTheme.typography.bodySmall,
+                            Text(stringResource(if (viewModel.isDocument) Res.string.document_files_help else Res.string.files_help), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             FileList(
                                 items = state.attachments.map { it.toFileItem() },
@@ -195,6 +203,13 @@ fun EntryFormScreen(
                             )
                             if (state.readingFile) LinearProgressIndicator(Modifier.fillMaxWidth())
                             AttachFileButtons(onFile = viewModel::onFile, enabled = !state.readingFile)
+                            if (state.fileMissing) ErrorMessage(stringResource(Res.string.document_file_missing))
+                        } else if (viewModel.isDocument) {
+                            // Editing: the paper itself can be opened but not swapped.
+                            FileList(
+                                items = state.attachments.map { it.toFileItem() },
+                                onOpen = { item -> state.attachments.firstOrNull { it.id == item.key }?.let(onOpenFile) },
+                            )
                         }
                         state.error?.let { ErrorMessage(it.message()) }
                         if (state.errors.isNotEmpty()) ErrorMessage(stringResource(Res.string.fix_errors))

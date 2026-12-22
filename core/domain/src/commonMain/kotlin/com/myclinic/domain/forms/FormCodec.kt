@@ -191,7 +191,7 @@ object FormCodec {
 
     /** Dates that describe the past and therefore can't be in the future. */
     private val PAST_ONLY_DATES = setOf(
-        "date_of_birth", "onset_date", "diagnosed_on", "performed_on", "operation_date", "result_date",
+        "date_of_birth", "onset_date", "diagnosed_on", "performed_on", "operation_date", "result_date", "doc_date",
     )
 
     /** Current value of a field in a row, as text (for display). */

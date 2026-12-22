@@ -501,4 +501,12 @@
         <item quantity="one">%1$d patient will be exported</item>
         <item quantity="other">%1$d patients will be exported</item>
     </plurals>
+    <string name="section_documents">Documents</string>
+    <string name="documents_empty">Photos or PDFs of written prescriptions, history or patient data sheets.</string>
+    <string name="document_add_title">Add document</string>
+    <string name="document_edit_title">Edit document</string>
+    <string name="document_files_help">Photograph the paper flat, in good light and without a flash reflection. You can add several pages. Location data is removed from photos.</string>
+    <string name="document_file_missing">Add at least one photo or PDF.</string>
+    <string name="consult_documents_warning">Written papers often show the patient's name, ID or phone. Your colleague will see everything written on them.</string>
+    <string name="consult_documents_hidden_name">Documents can't be shared while the name is hidden, because written papers usually show it.</string>
 </resources>

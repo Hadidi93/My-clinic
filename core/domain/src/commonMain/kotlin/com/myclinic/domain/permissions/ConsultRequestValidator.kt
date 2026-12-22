@@ -55,7 +55,7 @@ object ConsultRequestValidator {
         if (question.length > MAX_QUESTION_LENGTH) errors += ConsultRequestError.QUESTION_TOO_LONG
 
         if (request.sections.isEmpty()) errors += ConsultRequestError.NO_SECTIONS
-        if (request.anonymize && RecordSection.IDENTIFIERS in request.sections) {
+        if (request.anonymize && request.sections.any { it.revealsIdentity }) {
             errors += ConsultRequestError.ANONYMIZED_WITH_IDENTIFIERS
         }
         if (request.durationDays !in MIN_DURATION_DAYS..MAX_DURATION_DAYS) {

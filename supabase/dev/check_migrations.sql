@@ -22,6 +22,8 @@ from (values
     (11, '20261007001100_consult_shares_name.sql',     exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                                                               where n.nspname = 'public' and p.proname = 'get_consult_patient'
                                                                 and p.prosrc like '%name_shown%')),
-    (12, '20261008001200_discharge_and_research_export.sql', to_regprocedure('public.log_research_export(uuid[])') is not null)
+    (12, '20261008001200_discharge_and_research_export.sql', to_regprocedure('public.log_research_export(uuid[])') is not null),
+    (13, '20261222001300_documents.sql',               exists (select 1 from information_schema.columns
+                                                              where table_schema = 'public' and table_name = 'attachments' and column_name = 'doc_type'))
 ) as m (n, file, installed)
 order by m.n;

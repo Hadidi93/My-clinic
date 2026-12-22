@@ -143,10 +143,12 @@ class NewConsultViewModel(
     fun onDuration(v: Int) = update { it.copy(durationDays = v) }
     fun onConsent(v: Boolean) = update { it.copy(consent = v) }
     fun onAnonymize(v: Boolean) = update {
-        // Anonymous means no personal identifiers can be included.
-        it.copy(anonymize = v, sections = if (v) it.sections - RecordSection.IDENTIFIERS else it.sections)
+        // Anonymous means nothing that shows who the patient is: no personal data, no written papers.
+        it.copy(anonymize = v, sections = if (v) it.sections.filterNot { s -> s.revealsIdentity }.toSet() else it.sections)
     }
     fun toggleSection(s: RecordSection) = update {
+        // Papers usually show the name: they stay off while the name is hidden (the chip is disabled too).
+        if (s == RecordSection.DOCUMENTS && it.anonymize) return@update it
         val on = s in it.sections
         val sections = if (on) it.sections - s else it.sections + s
         it.copy(sections = sections, anonymize = if (s == RecordSection.IDENTIFIERS && !on) false else it.anonymize)
@@ -259,8 +261,16 @@ fun NewConsultScreen(onClose: () -> Unit, onCreated: (String) -> Unit, viewModel
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         RecordSection.entries.forEach { s ->
                             FilterChip(selected = s in state.sections, onClick = { viewModel.toggleSection(s) },
-                                label = { Text(s.label()) }, modifier = Modifier.heightIn(min = 48.dp))
+                                label = { Text(s.label()) }, modifier = Modifier.heightIn(min = 48.dp),
+                                enabled = !(s == RecordSection.DOCUMENTS && state.anonymize))
                         }
+                    }
+                    if (RecordSection.DOCUMENTS in state.sections || state.anonymize) {
+                        Text(
+                            stringResource(if (state.anonymize) Res.string.consult_documents_hidden_name else Res.string.consult_documents_warning),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (state.anonymize) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                        )
                     }
                     Text(stringResource(Res.string.consult_age_sex_always), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)

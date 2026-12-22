@@ -1,5 +1,6 @@
 package com.myclinic.domain.record
 
+import com.myclinic.domain.model.RecordSection
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
@@ -276,7 +277,7 @@ data class InvestigationResult(
 data class Attachment(
     override val id: String,
     override val patientId: String,
-    /** "investigations" or "surgical_care". */
+    /** "investigations", "surgical_care" or "documents". */
     val section: String,
     val resultId: String? = null,
     val followupId: String? = null,
@@ -284,6 +285,9 @@ data class Attachment(
     val mimeType: String,
     val fileName: String? = null,
     val caption: String? = null,
+    /** Documents only: what kind of paper it is (see [DocumentTypes]) and the date written on it. */
+    val docType: String? = null,
+    val docDate: String? = null,
     val takenAt: String? = null,
     override val createdBy: String? = null,
     override val createdAt: String? = null,
@@ -316,4 +320,14 @@ data class PatientRecord(
     fun attachmentsForResult(resultId: String): List<Attachment> = attachments.filter { it.resultId == resultId }
 
     fun attachmentsForFollowup(followupId: String): List<Attachment> = attachments.filter { it.followupId == followupId }
+
+    /** Written papers (prescriptions, history sheets...), newest first. */
+    val documents: List<Attachment>
+        get() = attachments.filter { it.section == RecordSection.DOCUMENTS.dbValue }
+            .sortedByDescending { Dates.sortKey(it.docDate ?: it.takenAt ?: it.createdAt) }
+}
+
+/** Kinds of written papers; the same list as the check on attachments.doc_type in the database. */
+object DocumentTypes {
+    val ALL = listOf("prescription", "history_sheet", "patient_data_sheet", "other")
 }

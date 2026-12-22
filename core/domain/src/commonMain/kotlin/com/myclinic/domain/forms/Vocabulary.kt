@@ -126,7 +126,9 @@ object Vocabulary {
         "result_date" to Localized("Result date", "تاريخ النتيجة"),
         "lab_values" to Localized("Values", "القيم"),
         "report_text" to Localized("Report", "التقرير"),
-        "caption" to Localized("Caption", "وصف"),
+        "caption" to Localized("Note", "ملاحظة"),
+        "doc_type" to Localized("Type of paper", "نوع الورقة"),
+        "doc_date" to Localized("Date on the paper", "تاريخ الورقة"),
     )
 
     val OPTIONS: Map<String, Localized> = mapOf(
@@ -142,6 +144,10 @@ object Vocabulary {
         "inhaled" to Localized("Inhaled", "استنشاق"),
         "rectal" to Localized("Rectal", "شرجي"),
         "other" to Localized("Other", "أخرى"),
+        // written documents
+        "prescription" to Localized("Prescription", "وصفة طبية"),
+        "history_sheet" to Localized("History sheet", "ورقة التاريخ المرضي"),
+        "patient_data_sheet" to Localized("Patient data sheet", "ورقة بيانات المريض"),
         // severity
         "mild" to Localized("Mild", "خفيفة"),
         "moderate" to Localized("Moderate", "متوسطة"),

@@ -123,6 +123,15 @@ class FakePatientRepository : com.myclinic.app.data.records.PatientRepository {
         attached += file
         return "attachment-id"
     }
+    val documents = mutableListOf<Pair<Map<String, String>, com.myclinic.app.data.files.PickedFile>>()
+    override suspend fun addDocument(
+        patientId: String,
+        values: Map<String, String>,
+        file: com.myclinic.app.data.files.PickedFile,
+    ): String {
+        documents += values to file
+        return "document-id"
+    }
     override suspend fun loadFile(storagePath: String) = ByteArray(0)
     override suspend fun markDeleted(table: com.myclinic.domain.record.RecordTable, id: String) = Unit
     override suspend fun setPatientDeleted(patientId: String, deleted: Boolean) = Unit

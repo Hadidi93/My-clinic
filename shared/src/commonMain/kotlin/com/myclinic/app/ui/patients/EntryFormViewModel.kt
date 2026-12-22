@@ -52,6 +52,8 @@ data class EntryFormUiState(
     /** Files picked in this form, attached when it is saved. */
     val newFiles: List<PickedFile> = emptyList(),
     val readingFile: Boolean = false,
+    /** Tried to save a new document without a photo or PDF. */
+    val fileMissing: Boolean = false,
     /** A result uploaded by the lab: shown read-only (it can only be marked "entered in error"). */
     val departmentResult: InvestigationResult? = null,
     val error: DataError? = null,
@@ -92,8 +94,12 @@ class EntryFormViewModel(
     /** History lists where several entries are usually added in a row (conditions, operations, drugs...). */
     val canAddAnother: Boolean = isNew && table in MULTI_ENTRY_TABLES
 
-    /** Results and post-op follow-ups can have photos/PDFs attached. */
-    val canAttachFiles: Boolean = table == RecordTable.INVESTIGATION_RESULTS || table == RecordTable.POSTOP_FOLLOWUPS
+    /** A written paper (prescription, history sheet...): each photo/PDF is its own entry. */
+    val isDocument: Boolean = table == RecordTable.ATTACHMENTS
+
+    /** Results and post-op follow-ups can have photos/PDFs attached; a new document needs at least one. */
+    val canAttachFiles: Boolean = table == RecordTable.INVESTIGATION_RESULTS || table == RecordTable.POSTOP_FOLLOWUPS ||
+        (isDocument && isNew)
     private val fileSection = if (table == RecordTable.POSTOP_FOLLOWUPS) RecordSection.SURGICAL_CARE else RecordSection.INVESTIGATIONS
 
     private var latestRecord: PatientRecord? = null
@@ -125,7 +131,11 @@ class EntryFormViewModel(
                         surgicalCases = record?.surgicalCases.orEmpty(),
                         openRequests = record?.investigationRequests.orEmpty().filter(InvestigationRules::canAddResult),
                         attachments = entryId?.let { id ->
-                            if (table == RecordTable.POSTOP_FOLLOWUPS) record?.attachmentsForFollowup(id) else record?.attachmentsForResult(id)
+                            when (table) {
+                                RecordTable.POSTOP_FOLLOWUPS -> record?.attachmentsForFollowup(id)
+                                RecordTable.ATTACHMENTS -> record?.documents?.filter { it.id == id }
+                                else -> record?.attachmentsForResult(id)
+                            }
                         }.orEmpty(),
                         departmentResult = record?.investigationResults
                             ?.firstOrNull { it.id == entryId && !InvestigationRules.canEditResult(it) },
@@ -184,7 +194,7 @@ class EntryFormViewModel(
         viewModelScope.launch {
             try {
                 val file = read()
-                _state.update { it.copy(readingFile = false, newFiles = it.newFiles + file) }
+                _state.update { it.copy(readingFile = false, newFiles = it.newFiles + file, fileMissing = false) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -232,6 +242,10 @@ class EntryFormViewModel(
             _state.update { it.copy(errors = errors) }
             return
         }
+        if (isDocument && isNew) {
+            saveDocuments(s)
+            return
+        }
         if (!duplicateConfirmed && s.duplicateOf != null) {
             _state.update { it.copy(confirmDuplicate = addAnother) }
             return
@@ -259,6 +273,19 @@ class EntryFormViewModel(
             } else {
                 _state.update { it.copy(saving = false, finished = true) }
             }
+        }
+    }
+
+    /** Several pages photographed together share the type, date and note. */
+    private fun saveDocuments(s: EntryFormUiState) {
+        if (s.newFiles.isEmpty()) {
+            _state.update { it.copy(fileMissing = true) }
+            return
+        }
+        _state.update { it.copy(saving = true) }
+        viewModelScope.launch {
+            s.newFiles.forEach { repository.addDocument(patientId, s.values, it) }
+            _state.update { it.copy(saving = false, finished = true) }
         }
     }
 
