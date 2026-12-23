@@ -110,6 +110,7 @@ class PushManager(
                 NotificationKind.CONSULT_MESSAGE -> R.string.push_consult_message
                 NotificationKind.REFERRAL_REQUEST -> R.string.push_referral_request
                 NotificationKind.REFERRAL_RESPONSE -> R.string.push_referral_response
+                NotificationKind.ACCOUNT_REVIEW -> R.string.push_account_review
                 else -> R.string.push_lab_request
             },
         )

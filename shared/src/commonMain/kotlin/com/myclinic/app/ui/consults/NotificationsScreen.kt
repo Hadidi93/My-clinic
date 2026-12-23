@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Biotech
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -110,6 +111,7 @@ fun NotificationsScreen(
                         when {
                             NotificationKind.isConsult(n.kind) -> Icons.Filled.Forum
                             NotificationKind.isReferral(n.kind) -> Icons.Filled.SwapHoriz
+                            n.kind == NotificationKind.ACCOUNT_REVIEW -> Icons.Filled.AdminPanelSettings
                             else -> Icons.Filled.Biotech
                         },
                         contentDescription = null,
@@ -136,6 +138,7 @@ fun notificationText(kind: String): String = stringResource(
         NotificationKind.CONSULT_MESSAGE -> Res.string.push_consult_message
         NotificationKind.REFERRAL_REQUEST -> Res.string.push_referral_request
         NotificationKind.REFERRAL_RESPONSE -> Res.string.push_referral_response
+        NotificationKind.ACCOUNT_REVIEW -> Res.string.push_account_review
         else -> Res.string.push_lab_request
     },
 )

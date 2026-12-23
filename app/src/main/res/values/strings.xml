@@ -417,6 +417,7 @@
     <string name="push_consult_message">New message in a consult</string>
     <string name="push_referral_request">New patient referral</string>
     <string name="push_referral_response">A colleague answered your referral</string>
+    <string name="push_account_review">An account is waiting for your approval</string>
     <string name="push_lab_request">New request in your department</string>
     <plurals name="days">
         <item quantity="one">%1$d day</item>

@@ -83,6 +83,8 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
             openRequest == null -> return@LaunchedEffect
             NotificationKind.isConsult(openRequest) -> nav.navigate(ConsultsRoute) { launchSingleTop = true }
             NotificationKind.isReferral(openRequest) -> nav.navigate(ReferralsRoute) { launchSingleTop = true }
+            openRequest == NotificationKind.ACCOUNT_REVIEW && doctor.isAdmin ->
+                nav.navigate(AdminApprovalsRoute) { launchSingleTop = true }
             else -> nav.navigate(NotificationsRoute) { launchSingleTop = true }
         }
         onOpenHandled()
@@ -136,6 +138,7 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                     when {
                         NotificationKind.isConsult(n.kind) && consultId != null -> nav.navigate(ConsultRoute(consultId))
                         NotificationKind.isReferral(n.kind) -> nav.navigate(ReferralsRoute)
+                        n.kind == NotificationKind.ACCOUNT_REVIEW && doctor.isAdmin -> nav.navigate(AdminApprovalsRoute)
                         else -> Unit
                     }
                 },

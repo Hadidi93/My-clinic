@@ -24,6 +24,7 @@ from (values
                                                                 and p.prosrc like '%name_shown%')),
     (12, '20261008001200_discharge_and_research_export.sql', to_regprocedure('public.log_research_export(uuid[])') is not null),
     (13, '20261222001300_documents.sql',               exists (select 1 from information_schema.columns
-                                                              where table_schema = 'public' and table_name = 'attachments' and column_name = 'doc_type'))
+                                                              where table_schema = 'public' and table_name = 'attachments' and column_name = 'doc_type')),
+    (14, '20261223001400_admin_review_notifications.sql', to_regprocedure('public.doctors_notify_admins()') is not null)
 ) as m (n, file, installed)
 order by m.n;

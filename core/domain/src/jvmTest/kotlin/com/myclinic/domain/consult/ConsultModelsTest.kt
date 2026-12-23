@@ -114,5 +114,6 @@ class ConsultModelsTest {
         assertTrue(n.kind in NotificationKind.ALL)
         assertTrue(NotificationKind.isConsult(NotificationKind.CONSULT_MESSAGE))
         assertTrue(NotificationKind.isReferral(NotificationKind.REFERRAL_RESPONSE))
+        assertTrue(NotificationKind.ACCOUNT_REVIEW in NotificationKind.ALL)
     }
 }

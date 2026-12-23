@@ -113,8 +113,10 @@ object NotificationKind {
     const val REFERRAL_REQUEST = "referral_request"
     const val REFERRAL_RESPONSE = "referral_response"
     const val LAB_REQUEST = "lab_request"
+    /** Admins only: an account or a grade change waits for approval. */
+    const val ACCOUNT_REVIEW = "account_review"
 
-    val ALL = listOf(CONSULT_REQUEST, CONSULT_MESSAGE, REFERRAL_REQUEST, REFERRAL_RESPONSE, LAB_REQUEST)
+    val ALL = listOf(CONSULT_REQUEST, CONSULT_MESSAGE, REFERRAL_REQUEST, REFERRAL_RESPONSE, LAB_REQUEST, ACCOUNT_REVIEW)
 
     fun isConsult(kind: String) = kind == CONSULT_REQUEST || kind == CONSULT_MESSAGE
     fun isReferral(kind: String) = kind == REFERRAL_REQUEST || kind == REFERRAL_RESPONSE

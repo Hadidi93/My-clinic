@@ -441,6 +441,7 @@
     <string name="push_consult_message">رسالة جديدة في استشارة</string>
     <string name="push_referral_request">إحالة مريض جديدة</string>
     <string name="push_referral_response">رد زميل على إحالتك</string>
+    <string name="push_account_review">يوجد حساب بانتظار موافقتك</string>
     <string name="push_lab_request">طلب جديد في قسمك</string>
     <plurals name="days">
         <item quantity="zero">%1$d يوم</item>

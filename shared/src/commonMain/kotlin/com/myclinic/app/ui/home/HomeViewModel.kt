@@ -46,13 +46,22 @@ class HomeViewModel(
     /** Admins: accounts and grade changes waiting for approval (badge on the shield icon). */
     val pendingApprovals: StateFlow<Int> = _pendingApprovals.asStateFlow()
 
+    init {
+        // Only admins receive this kind: bring the number on the shield up to date while Home is open.
+        viewModelScope.launch {
+            notifications.pushReceived.collect { if (it == NotificationKind.ACCOUNT_REVIEW) refreshApprovals() }
+        }
+    }
+
     /** Called when Home is shown. The approvals count is only asked for by admins (the server refuses others). */
     fun refresh(isAdmin: Boolean) {
         refreshNotifications()
-        if (isAdmin) {
-            viewModelScope.launch {
-                doctors.doctorsAwaitingVerification().onSuccess { _pendingApprovals.value = it.size }
-            }
+        if (isAdmin) refreshApprovals()
+    }
+
+    private fun refreshApprovals() {
+        viewModelScope.launch {
+            doctors.doctorsAwaitingVerification().onSuccess { _pendingApprovals.value = it.size }
         }
     }
 
