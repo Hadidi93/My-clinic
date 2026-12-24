@@ -1,5 +1,6 @@
 package com.myclinic.app.ui.home
 
+import com.myclinic.domain.appointment.Diary
 import com.myclinic.domain.record.Dates
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,6 +25,7 @@ import kotlinx.coroutines.launch
 data class HomeUiState(
     val loading: Boolean = true,
     val todaysPatients: Int = 0,
+    val todaysAppointments: Int = 0,
     val totalPatients: Int = 0,
     val upcomingOperations: List<UpcomingOperation> = emptyList(),
     val investigations: InvestigationCounts = InvestigationCounts(0, 0),
@@ -78,6 +80,7 @@ class HomeViewModel(
         HomeUiState(
             loading = false,
             todaysPatients = Dashboard.todaysPatients(live.map { PatientSummaries.from(it, today) }, today).size,
+            todaysAppointments = Diary.onDay(Diary.all(live, doctors.myProfile.value?.id), today).count { it.appointment.takesTime },
             totalPatients = live.size,
             upcomingOperations = Dashboard.upcomingOperations(live, today),
             investigations = InvestigationDashboard.counts(live),

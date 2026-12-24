@@ -1,5 +1,6 @@
 package com.myclinic.domain.record
 
+import com.myclinic.domain.appointment.Appointment
 import com.myclinic.domain.model.RecordSection
 import com.myclinic.domain.prescription.Prescription
 import kotlinx.serialization.KSerializer
@@ -29,7 +30,13 @@ enum class RecordTable(val tableName: String, val section: RecordSection) {
     ATTACHMENTS("attachments", RecordSection.INVESTIGATIONS),
 
     /** Issued prescriptions: written on their own screen, locked afterwards. Not shown in consults (they can carry the diagnosis). */
-    PRESCRIPTIONS("prescriptions", RecordSection.MEDICATIONS);
+    PRESCRIPTIONS("prescriptions", RecordSection.MEDICATIONS),
+
+    /** Visits in a doctor's diary: booked on their own screen. Never part of a consult. */
+    APPOINTMENTS("appointments", RecordSection.IDENTIFIERS);
+
+    /** Kept between the patient's own doctors: a consult never includes these, whatever was shared. */
+    val neverInConsults: Boolean get() = this == PRESCRIPTIONS || this == APPOINTMENTS
 
     companion object {
         fun fromTableName(name: String): RecordTable? = entries.firstOrNull { it.tableName == name }
@@ -90,6 +97,8 @@ object PatientRecordAssembler {
                 .sortedBy { Dates.sortKey(it.takenAt ?: it.createdAt) },
             prescriptions = list(RecordTable.PRESCRIPTIONS, Prescription.serializer())
                 .sortedByDescending { Dates.sortKey(it.issuedAt ?: it.createdAt) },
+            appointments = list(RecordTable.APPOINTMENTS, Appointment.serializer())
+                .sortedByDescending { Dates.sortKey(it.startsAt) },
         )
     }
 

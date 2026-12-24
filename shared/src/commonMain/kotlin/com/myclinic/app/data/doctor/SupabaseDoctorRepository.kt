@@ -61,6 +61,10 @@ class SupabaseDoctorRepository(
             .mapCatching { refreshMyProfile().getOrThrow() }
     }
 
+    override suspend fun setAppointmentMinutes(minutes: Int): Result<Doctor> =
+        call { supabase.from(TABLE).update(DoctorAppointmentUpdate(minutes)) { filter { eq("id", currentUserId()) } } }
+            .mapCatching { refreshMyProfile().getOrThrow() }
+
     override suspend fun uploadMyPhoto(jpegBytes: ByteArray): Result<Doctor> {
         return call {
             val path = "${currentUserId()}/avatar.jpg"

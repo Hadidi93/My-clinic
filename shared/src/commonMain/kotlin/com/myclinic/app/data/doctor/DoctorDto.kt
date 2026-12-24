@@ -27,6 +27,7 @@ data class DoctorDto(
     @SerialName("facility_id") val facilityId: String? = null,
     val grade: String? = null,
     @SerialName("requested_grade") val requestedGrade: String? = null,
+    @SerialName("appointment_minutes") val appointmentMinutes: Int = 20,
 ) {
     fun toDomain() = Doctor(
         id = id,
@@ -46,6 +47,7 @@ data class DoctorDto(
         facilityId = facilityId,
         grade = grade,
         requestedGrade = requestedGrade,
+        appointmentMinutes = appointmentMinutes,
     )
 }
 
@@ -66,6 +68,9 @@ data class DoctorProfileUpdate(
     /** The grade the doctor asks for; an admin approves it (see migration 9). */
     @SerialName("requested_grade") val requestedGrade: String?,
 )
+
+@Serializable
+data class DoctorAppointmentUpdate(@SerialName("appointment_minutes") val appointmentMinutes: Int)
 
 @Serializable
 data class DoctorPhotoUpdate(@SerialName("photo_path") val photoPath: String)

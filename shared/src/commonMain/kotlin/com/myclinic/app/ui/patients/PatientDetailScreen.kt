@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
@@ -75,6 +76,8 @@ import com.myclinic.app.ui.components.TouchTarget
 import com.myclinic.app.ui.components.currentAppLanguage
 import com.myclinic.domain.forms.ChronicDiseases
 import com.myclinic.domain.forms.PreopChecklist
+import com.myclinic.domain.appointment.AppointmentStatus
+import com.myclinic.domain.appointment.VisitType
 import com.myclinic.domain.forms.Vocabulary
 import com.myclinic.domain.record.PatientRecord
 import com.myclinic.domain.record.RecordTable
@@ -200,6 +203,7 @@ fun PatientDetailScreen(
                                     isOwner = state.isOwner,
                                     discharged = record.patient.isDischarged,
                                     onDischarge = { if (record.patient.isDischarged) viewModel.setDischarged(false) else confirmDischarge = true },
+                                    onBook = { onEdit(record.patient.id, RecordTable.APPOINTMENTS, null) },
                                     onPrescribe = { onEdit(record.patient.id, RecordTable.PRESCRIPTIONS, null) },
                                     onConsult = { onConsult(record.patient.id) },
                                     onRefer = { onRefer(record.patient.id) },
@@ -373,6 +377,7 @@ private fun PatientActions(
     isOwner: Boolean,
     discharged: Boolean,
     onDischarge: () -> Unit,
+    onBook: () -> Unit,
     onPrescribe: () -> Unit,
     onConsult: () -> Unit,
     onRefer: () -> Unit,
@@ -386,6 +391,8 @@ private fun PatientActions(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        AssistChip(onClick = onBook, label = { Text(stringResource(Res.string.ap_book)) },
+            leadingIcon = { Icon(Icons.Filled.CalendarMonth, contentDescription = null) }, modifier = Modifier.heightIn(min = 48.dp))
         AssistChip(onClick = onPrescribe, label = { Text(stringResource(Res.string.rx_write)) },
             leadingIcon = { Icon(Icons.Filled.Medication, contentDescription = null) }, modifier = Modifier.heightIn(min = 48.dp))
         if (isOwner) {
@@ -432,8 +439,8 @@ internal fun RecordTab(
     visibleSections: Set<RecordSection>? = null,
 ) {
     fun visible(section: RecordSection) = visibleSections == null || section in visibleSections
-    // A consult never includes the prescriptions themselves (they can show the diagnosis).
-    fun visible(table: RecordTable) = visible(table.section) && (visibleSections == null || table != RecordTable.PRESCRIPTIONS)
+    // A consult never includes prescriptions (they can show the diagnosis) or appointments.
+    fun visible(table: RecordTable) = visible(table.section) && (visibleSections == null || !table.neverInConsults)
     val lang = currentAppLanguage()
     fun opt(v: String?) = v?.let { Vocabulary.option(it).get(lang) }
     val current = stringResource(Res.string.current)
@@ -442,6 +449,10 @@ internal fun RecordTab(
     val cancelled = stringResource(Res.string.rx_cancelled)
 
     val sections: List<Pair<RecordTable, List<EntryLine>>> = listOf(
+        RecordTable.APPOINTMENTS to record.appointments.map {
+            EntryLine(it.id, formatDateTime(it.startsAt).orEmpty(),
+                listOfNotNull(VisitType.LABELS[it.visitType]?.get(lang), AppointmentStatus.LABELS[it.status]?.get(lang)).joinToString(" · "))
+        },
         RecordTable.PRESENTING_COMPLAINTS to record.complaints.map {
             EntryLine(it.id, it.complaint, listOfNotNull(formatDateTime(it.recordedAt), it.hpi).joinToString(" — "))
         },

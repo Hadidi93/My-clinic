@@ -31,3 +31,6 @@ actual fun formatLocalDate(date: LocalDate): String =
 
 actual fun formatLocalDateTime(instant: Instant): String =
     formatter(NSDateFormatterMediumStyle, NSDateFormatterShortStyle).stringFromDate(instant.toNSDate())
+
+actual fun formatLocalTime(instant: Instant): String =
+    formatter(NSDateFormatterNoStyle, NSDateFormatterShortStyle).stringFromDate(instant.toNSDate())

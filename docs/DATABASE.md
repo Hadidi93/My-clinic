@@ -16,6 +16,7 @@ schema can run on Supabase Cloud or a self-hosted server later.
 | `…0800_doctor_grade_and_search.sql` | 4 | Doctor grade (resident / specialist / consultant); directory search matches every word against name, specialty, hospital or grade |
 | `…0900_grade_change_requests.sql` | 4 | A grade change is a request approved by an admin; the account keeps working with the old grade meanwhile |
 | `…1600_prescriptions.sql` | after 5 | `prescriptions` (locked once issued), `prescription_setup` (each doctor's private paper, templates, medicine list and signature) |
+| `…1700_appointments.sql` | after 5 | `appointments` (each doctor's diary, no free text) and `doctors.appointment_minutes` |
 
 Migration 3 (consults) was written early so the whole security model could be
 designed and tested as one piece. Its screens come in Phase 4.
@@ -239,7 +240,7 @@ Consult screen.
 | `presenting_complaint` | `presenting_complaints` |
 | `past_medical` | `medical_conditions` |
 | `past_surgical` | `surgical_history` |
-| `medications` | `medications` (issued `prescriptions` are never part of a consult: they can show the diagnosis) |
+| `medications` | `medications` (issued `prescriptions` are never part of a consult: they can show the diagnosis; nor are `appointments`) |
 | `allergies` | `allergies` |
 | `family_history` | `family_history` |
 | `social_history` | `social_history` |

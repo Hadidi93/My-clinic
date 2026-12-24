@@ -66,6 +66,10 @@ class FakeDoctorRepository(var stored: Doctor? = null) : DoctorRepository {
         return refreshMyProfile()
     }
 
+    override suspend fun setAppointmentMinutes(minutes: Int): Result<Doctor> {
+        stored = stored!!.copy(appointmentMinutes = minutes)
+        return refreshMyProfile()
+    }
     override suspend fun uploadMyPhoto(jpegBytes: ByteArray) = refreshMyProfile()
     override suspend fun uploadMyLicenseDocument(jpegBytes: ByteArray) = refreshMyProfile()
     override suspend fun photoUrl(path: String): String? = null

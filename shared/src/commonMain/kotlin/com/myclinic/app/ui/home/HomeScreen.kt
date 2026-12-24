@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.EventNote
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PersonAdd
@@ -73,6 +74,7 @@ fun HomeScreen(
     onOpenReferrals: () -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenActivityLog: () -> Unit,
+    onOpenDiary: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -136,6 +138,10 @@ fun HomeScreen(
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         VerificationStatusCard(doctor.verificationStatus, doctor.verificationNote)
                     }
+                }
+                item {
+                    DashboardCard(Icons.Filled.CalendarMonth, stringResource(Res.string.ap_title),
+                        value = state.todaysAppointments.toString(), subtitle = stringResource(Res.string.ap_today), onClick = onOpenDiary)
                 }
                 item {
                     DashboardCard(Icons.Filled.People, stringResource(Res.string.home_today_patients),

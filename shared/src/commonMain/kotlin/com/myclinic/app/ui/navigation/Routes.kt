@@ -25,6 +25,13 @@ import kotlinx.serialization.Serializable
     val entryId: String? = null,
     val requestId: String? = null,
 )
+/** My appointments, and booking ([appointmentId] = null) or moving one. [day]: "yyyy-MM-dd" to start from. */
+@Serializable object DiaryRoute
+@Serializable data class BookAppointmentRoute(
+    val patientId: String? = null,
+    val appointmentId: String? = null,
+    val day: String? = null,
+)
 /** Writing a new prescription, looking at an issued one, and the doctor's own paper and signature. */
 @Serializable data class NewPrescriptionRoute(val patientId: String)
 @Serializable data class PrescriptionRoute(val patientId: String, val prescriptionId: String)

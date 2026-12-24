@@ -32,6 +32,8 @@ interface DoctorRepository {
         facilityId: String?,
         grade: String?,
     ): Result<Doctor>
+    /** My usual appointment length. */
+    suspend fun setAppointmentMinutes(minutes: Int): Result<Doctor>
     suspend fun uploadMyPhoto(jpegBytes: ByteArray): Result<Doctor>
     suspend fun uploadMyLicenseDocument(jpegBytes: ByteArray): Result<Doctor>
 

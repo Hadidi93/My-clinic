@@ -1,5 +1,6 @@
 package com.myclinic.domain.record
 
+import com.myclinic.domain.appointment.Appointment
 import com.myclinic.domain.model.RecordSection
 import com.myclinic.domain.prescription.Prescription
 import kotlinx.serialization.Serializable
@@ -315,6 +316,7 @@ data class PatientRecord(
     val investigationResults: List<InvestigationResult> = emptyList(),
     val attachments: List<Attachment> = emptyList(),
     val prescriptions: List<Prescription> = emptyList(),
+    val appointments: List<Appointment> = emptyList(),
 ) {
     fun resultsFor(request: InvestigationRequest): List<InvestigationResult> =
         investigationResults.filter { it.requestId == request.id }

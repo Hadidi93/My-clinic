@@ -8,3 +8,6 @@ expect fun formatLocalDate(date: LocalDate): String
 
 /** "12 Oct 2026, 14:30" in the phone's time zone and the app's language. */
 expect fun formatLocalDateTime(instant: Instant): String
+
+/** "14:30" in the phone's time zone and the app's language. */
+expect fun formatLocalTime(instant: Instant): String

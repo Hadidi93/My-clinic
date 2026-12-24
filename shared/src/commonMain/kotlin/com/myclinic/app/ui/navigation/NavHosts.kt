@@ -8,6 +8,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.myclinic.app.data.auth.LinkMessage
 import com.myclinic.app.ui.admin.AdminApprovalsScreen
+import com.myclinic.app.ui.appointments.BookAppointmentScreen
+import com.myclinic.app.ui.appointments.DiaryScreen
 import com.myclinic.app.ui.auth.CheckEmailScreen
 import com.myclinic.app.ui.auth.ForgotPasswordScreen
 import com.myclinic.app.ui.auth.LoginScreen
@@ -109,6 +111,7 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                 onOpenReferrals = { nav.navigate(ReferralsRoute) },
                 onOpenNotifications = { nav.navigate(NotificationsRoute) },
                 onOpenActivityLog = { nav.navigate(AccessLogRoute(null)) },
+                onOpenDiary = { nav.navigate(DiaryRoute) },
             )
         }
         composable<ConsultsRoute> {
@@ -169,6 +172,7 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                 onEdit = { patientId, table, entryId ->
                     nav.navigate(
                         when {
+                            table == RecordTable.APPOINTMENTS -> BookAppointmentRoute(patientId, entryId)
                             table != RecordTable.PRESCRIPTIONS -> EntryFormRoute(patientId, table.tableName, entryId)
                             entryId == null -> NewPrescriptionRoute(patientId)
                             else -> PrescriptionRoute(patientId, entryId)
@@ -182,6 +186,17 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                 onOpenAccessLog = { nav.navigate(AccessLogRoute(it)) },
                 onOpenFile = { nav.navigate(it.viewerRoute()) },
             )
+        }
+        composable<DiaryRoute> {
+            DiaryScreen(
+                onBack = { nav.popBackStack() },
+                onBook = { day -> nav.navigate(BookAppointmentRoute(day = day.toString())) },
+                onChange = { nav.navigate(BookAppointmentRoute(it.patientId, it.id)) },
+                onOpenPatient = { nav.navigate(PatientDetailRoute(it)) },
+            )
+        }
+        composable<BookAppointmentRoute> {
+            BookAppointmentScreen(onClose = { nav.popBackStack() }, onAddPatient = { nav.navigate(PatientListRoute(quickAdd = true)) })
         }
         composable<NewPrescriptionRoute> { entry ->
             val patientId = entry.toRoute<NewPrescriptionRoute>().patientId

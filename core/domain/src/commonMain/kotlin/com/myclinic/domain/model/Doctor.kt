@@ -110,6 +110,8 @@ data class Doctor(
     val grade: String? = null,
     /** A grade change waiting for an admin; colleagues still see [grade] meanwhile. */
     val requestedGrade: String? = null,
+    /** This doctor's usual appointment length. */
+    val appointmentMinutes: Int = 20,
 ) {
     /** The name without a "Dr" the user may have typed, so a greeting never says "Dr. Dr.". */
     val nameWithoutTitle: String

@@ -16,3 +16,7 @@ actual fun formatLocalDate(date: LocalDate): String =
 actual fun formatLocalDateTime(instant: Instant): String =
     instant.toJavaInstant().atZone(ZoneId.systemDefault())
         .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(Locale.getDefault()))
+
+actual fun formatLocalTime(instant: Instant): String =
+    instant.toJavaInstant().atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.getDefault()))
