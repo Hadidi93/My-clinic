@@ -96,7 +96,7 @@ private fun TimelineKind.icon(): ImageVector = when (this) {
     TimelineKind.COMPLAINT -> Icons.Filled.RecordVoiceOver
     TimelineKind.CONDITION_DIAGNOSED -> Icons.AutoMirrored.Filled.EventNote
     TimelineKind.PAST_SURGERY, TimelineKind.OPERATION_PLANNED, TimelineKind.OPERATION_DONE -> Icons.Filled.LocalHospital
-    TimelineKind.MEDICATION_STARTED, TimelineKind.MEDICATION_STOPPED -> Icons.Filled.Medication
+    TimelineKind.MEDICATION_STARTED, TimelineKind.MEDICATION_STOPPED, TimelineKind.PRESCRIPTION -> Icons.Filled.Medication
     TimelineKind.ALLERGY_RECORDED -> Icons.Filled.Warning
     TimelineKind.EXAMINATION -> Icons.Filled.MonitorHeart
     TimelineKind.FOLLOW_UP -> Icons.Filled.Healing

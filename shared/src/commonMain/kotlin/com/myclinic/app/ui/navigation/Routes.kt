@@ -25,6 +25,10 @@ import kotlinx.serialization.Serializable
     val entryId: String? = null,
     val requestId: String? = null,
 )
+/** Writing a new prescription, looking at an issued one, and the doctor's own paper and signature. */
+@Serializable data class NewPrescriptionRoute(val patientId: String)
+@Serializable data class PrescriptionRoute(val patientId: String, val prescriptionId: String)
+@Serializable object PrescriptionSetupRoute
 @Serializable data class InvestigationRoute(val patientId: String, val requestId: String)
 /** [consultFile]: the file is in a consult conversation (consult-files), not the patient record. */
 @Serializable data class FileViewerRoute(

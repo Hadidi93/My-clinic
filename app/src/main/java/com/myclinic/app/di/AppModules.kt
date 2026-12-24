@@ -1,6 +1,7 @@
 package com.myclinic.app.di
 
 import com.myclinic.app.BuildConfig
+import com.myclinic.app.data.export.AndroidPaperPdfWriter
 import com.myclinic.app.data.export.PdfExporter
 import com.myclinic.app.data.export.RecordPdfWriter
 import com.myclinic.app.data.export.ResearchExporter
@@ -11,6 +12,7 @@ import com.myclinic.app.data.files.StagedFileVault
 import com.myclinic.app.data.local.AndroidLocalDatabase
 import com.myclinic.app.data.local.LocalDatabase
 import com.myclinic.app.data.media.ImageCompressor
+import com.myclinic.app.data.prescription.PaperPdfWriter
 import com.myclinic.app.data.push.PushChannel
 import com.myclinic.app.data.push.PushManager
 import com.myclinic.app.data.security.EncryptedSessionManager
@@ -37,6 +39,7 @@ val androidModule = module {
     singleOf(::PickedFileReader)
     singleOf(::ImageCompressor)
     singleOf(::PdfExporter) { bind<RecordPdfWriter>() }
+    singleOf(::AndroidPaperPdfWriter) { bind<PaperPdfWriter>() }
     singleOf(::ResearchExporter) { bind<ResearchZipWriter>() }
     singleOf(::PushManager) { bind<PushChannel>() }
     singleOf(::SyncScheduler) { bind<SyncTrigger>() }

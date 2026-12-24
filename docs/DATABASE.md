@@ -15,6 +15,7 @@ schema can run on Supabase Cloud or a self-hosted server later.
 | `…0700_notifications_and_consult_files.sql` | 4 | Notifications, push device registration, the `consult-files` bucket, `my_consults` / `my_referrals` lists |
 | `…0800_doctor_grade_and_search.sql` | 4 | Doctor grade (resident / specialist / consultant); directory search matches every word against name, specialty, hospital or grade |
 | `…0900_grade_change_requests.sql` | 4 | A grade change is a request approved by an admin; the account keeps working with the old grade meanwhile |
+| `…1600_prescriptions.sql` | after 5 | `prescriptions` (locked once issued), `prescription_setup` (each doctor's private paper, templates, medicine list and signature) |
 
 Migration 3 (consults) was written early so the whole security model could be
 designed and tested as one piece. Its screens come in Phase 4.
@@ -238,7 +239,7 @@ Consult screen.
 | `presenting_complaint` | `presenting_complaints` |
 | `past_medical` | `medical_conditions` |
 | `past_surgical` | `surgical_history` |
-| `medications` | `medications` |
+| `medications` | `medications` (issued `prescriptions` are never part of a consult: they can show the diagnosis) |
 | `allergies` | `allergies` |
 | `family_history` | `family_history` |
 | `social_history` | `social_history` |
@@ -287,6 +288,9 @@ Consult screen.
 8. **No hard deletes.** Patients and record entries are soft-deleted
    (`deleted_at`, "entered in error") because medical records must be kept.
    This is also how offline phones learn about deletions.
+   Issued **prescriptions** can't even be soft-deleted or edited: the writer or
+   the main doctor can only cancel them, once. A doctor's printed signature is
+   readable by nobody else, not even an admin, and is erased with the account.
 9. **Lab and radiology staff** (account type `staff`, approved by an admin,
    belonging to one department):
    - can never own patients, be consulted or referred to, or appear in the

@@ -29,7 +29,11 @@ import com.myclinic.app.ui.staff.StaffRequestScreen
 import com.myclinic.domain.record.Attachment
 import com.myclinic.app.ui.patients.PatientDetailScreen
 import com.myclinic.app.ui.patients.PatientListScreen
+import com.myclinic.app.ui.prescriptions.PrescriptionEditorScreen
+import com.myclinic.app.ui.prescriptions.PrescriptionScreen
+import com.myclinic.app.ui.prescriptions.PrescriptionSetupScreen
 import com.myclinic.domain.record.DateFilter
+import com.myclinic.domain.record.RecordTable
 import com.myclinic.app.ui.profile.ChangePasswordScreen
 import com.myclinic.app.ui.profile.DeleteAccountScreen
 import com.myclinic.app.ui.profile.ProfileScreen
@@ -162,7 +166,15 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
         composable<PatientDetailRoute> {
             PatientDetailScreen(
                 onBack = { nav.popBackStack() },
-                onEdit = { patientId, table, entryId -> nav.navigate(EntryFormRoute(patientId, table.tableName, entryId)) },
+                onEdit = { patientId, table, entryId ->
+                    nav.navigate(
+                        when {
+                            table != RecordTable.PRESCRIPTIONS -> EntryFormRoute(patientId, table.tableName, entryId)
+                            entryId == null -> NewPrescriptionRoute(patientId)
+                            else -> PrescriptionRoute(patientId, entryId)
+                        },
+                    )
+                },
                 onOpenInvestigation = { patientId, requestId -> nav.navigate(InvestigationRoute(patientId, requestId)) },
                 onConsult = { nav.navigate(NewConsultRoute(it)) },
                 onRefer = { nav.navigate(NewReferralRoute(it)) },
@@ -171,6 +183,18 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                 onOpenFile = { nav.navigate(it.viewerRoute()) },
             )
         }
+        composable<NewPrescriptionRoute> { entry ->
+            val patientId = entry.toRoute<NewPrescriptionRoute>().patientId
+            PrescriptionEditorScreen(
+                onClose = { nav.popBackStack() },
+                onSetup = { nav.navigate(PrescriptionSetupRoute) },
+                onIssued = { id ->
+                    nav.navigate(PrescriptionRoute(patientId, id)) { popUpTo<NewPrescriptionRoute> { inclusive = true } }
+                },
+            )
+        }
+        composable<PrescriptionRoute> { PrescriptionScreen(onBack = { nav.popBackStack() }) }
+        composable<PrescriptionSetupRoute> { PrescriptionSetupScreen(onBack = { nav.popBackStack() }) }
         composable<AccessLogRoute> {
             AccessLogScreen(onBack = { nav.popBackStack() })
         }
@@ -195,6 +219,7 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                 setupMode = false, onBack = { nav.popBackStack() }, onSignOut = onSignOut,
                 onChangePassword = { nav.navigate(ChangePasswordRoute) },
                 onDeleteProfile = { nav.navigate(DeleteAccountRoute) },
+                onPrescriptionSetup = { nav.navigate(PrescriptionSetupRoute) },
             )
         }
         composable<ChangePasswordRoute> { ChangePasswordScreen(onBack = { nav.popBackStack() }) }

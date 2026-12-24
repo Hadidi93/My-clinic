@@ -5,6 +5,7 @@ import com.myclinic.app.data.files.PickedFile
 import com.myclinic.app.data.local.CachedRowEntity
 import com.myclinic.app.data.local.LocalDao
 import com.myclinic.app.data.local.PendingOpEntity
+import com.myclinic.app.data.prescription.PrescriptionSetupRepository
 import com.myclinic.app.data.sync.SyncEngine
 import com.myclinic.app.data.sync.SyncTrigger
 import com.myclinic.app.data.sync.SyncStatus
@@ -99,6 +100,7 @@ class CachedPatientRepository(
     private val scheduler: SyncTrigger,
     private val engine: SyncEngine,
     private val files: ClinicalFileStore,
+    private val prescriptionSetup: PrescriptionSetupRepository,
 ) : PatientRepository {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -249,7 +251,7 @@ class CachedPatientRepository(
         scheduler.requestSync()
     }
 
-    override suspend fun unsyncedChangeCount(): Int = dao.countAllOps()
+    override suspend fun unsyncedChangeCount(): Int = dao.countAllOps() + if (prescriptionSetup.hasPending()) 1 else 0
 
     override suspend fun clearLocalData() {
         scheduler.cancelAll()

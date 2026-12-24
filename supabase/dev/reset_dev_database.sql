@@ -29,7 +29,7 @@ drop policy if exists consult_files_insert on storage.objects;
 
 -- Tables (CASCADE also removes their policies, triggers and indexes)
 drop table if exists
-    public.locked_patients,
+    public.locked_patients, public.prescriptions, public.prescription_setup,
     public.notifications, public.device_tokens,
     public.attachments, public.investigation_results, public.investigation_requests,
     public.patient_ownership_history, public.referrals,
@@ -64,7 +64,8 @@ drop function if exists
     public.admin_review_grade, public.admin_review_queue,
     public.audit_entry_json, public.patient_access_log, public.admin_activity_log, public.log_record_export, public.log_research_export,
     public.doctors_notify_admins, public.patient_locked, public.handle_user_deleted,
-    public.my_deletion_status, public.delete_my_account
+    public.my_deletion_status, public.delete_my_account,
+    public.prescriptions_guard, public.doctors_erase_prescription_details
     cascade;
 
 -- Types

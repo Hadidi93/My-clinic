@@ -18,7 +18,8 @@ class FormCodecTest {
 
     @Test
     fun `every table has a form, and every field and option has English and Arabic labels`() {
-        assertEquals(RecordTable.entries.toSet(), FormSpecs.ALL.map { it.table }.toSet())
+        // Prescriptions have their own screen.
+        assertEquals(RecordTable.entries.toSet() - RecordTable.PRESCRIPTIONS, FormSpecs.ALL.map { it.table }.toSet())
         for (spec in FormSpecs.ALL) {
             assertTrue("section label ${spec.table}", Vocabulary.SECTIONS.containsKey(spec.table))
             for (f in spec.fields) {

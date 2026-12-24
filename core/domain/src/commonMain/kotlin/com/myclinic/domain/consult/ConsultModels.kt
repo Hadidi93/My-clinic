@@ -148,7 +148,7 @@ object ConsultRules {
     /** The record tables a consultant should load for [sections] (each table belongs to one section). */
     fun tablesFor(sections: Set<RecordSection>): List<RecordTable> =
         RecordTable.entries.filter { t ->
-            t != RecordTable.PATIENTS && when (t) {
+            t != RecordTable.PATIENTS && t != RecordTable.PRESCRIPTIONS && when (t) {
                 // Files belong to investigations (results), surgical care (wound photos) or documents.
                 RecordTable.ATTACHMENTS -> RecordSection.INVESTIGATIONS in sections ||
                     RecordSection.SURGICAL_CARE in sections || RecordSection.DOCUMENTS in sections

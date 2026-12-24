@@ -223,7 +223,7 @@ private fun rangeHint(field: FieldSpec): String? {
 /** A read-only field that opens a calendar (and a clock when [withTime]). Value: "yyyy-MM-dd" or an ISO instant. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DateField(label: String, value: String, error: String?, withTime: Boolean, onChange: (String) -> Unit) {
+internal fun DateField(label: String, value: String, error: String?, withTime: Boolean, onChange: (String) -> Unit) {
     var showDate by rememberSaveable { mutableStateOf(false) }
     var pendingDate by rememberSaveable { mutableStateOf<String?>(null) }
     val shown = if (withTime) formatDateTime(value) else formatDate(value)

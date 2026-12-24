@@ -56,6 +56,7 @@ private fun iosModule(config: AppConfig, secureStore: SecureStore) = module {
     single { AppLockManager(get()) }
     single<FileRenderer> { IosFileRenderer() }
     single<RecordPdfWriter> { IosRecordPdfWriter() }
+    single<com.myclinic.app.data.prescription.PaperPdfWriter> { com.myclinic.app.data.export.IosPaperPdfWriter() }
     single<ResearchZipWriter> { IosResearchZipWriter() }
 }
 

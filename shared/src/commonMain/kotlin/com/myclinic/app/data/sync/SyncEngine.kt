@@ -4,6 +4,7 @@ import com.myclinic.app.data.files.ClinicalFileStore
 import com.myclinic.app.data.local.CachedRowEntity
 import com.myclinic.app.data.local.LocalDao
 import com.myclinic.app.data.local.SyncMetaEntity
+import com.myclinic.app.data.prescription.PrescriptionSetupRepository
 import com.myclinic.domain.record.RecordJson
 import com.myclinic.domain.record.RecordTable
 import com.myclinic.domain.record.forUpload
@@ -55,6 +56,7 @@ class SyncEngine(
     private val supabase: SupabaseClient,
     private val dao: LocalDao,
     private val files: ClinicalFileStore,
+    private val prescriptionSetup: PrescriptionSetupRepository,
 ) {
     private val mutex = Mutex()
     private val _status = MutableStateFlow(SyncStatus())
@@ -66,6 +68,7 @@ class SyncEngine(
         try {
             ensureCacheBelongsTo(userId)
             push()
+            pushPrescriptionSetup()
             pull()
             purge()
             _status.update { it.copy(running = false, offline = false, lastSyncedAt = Clock.System.now()) }
@@ -114,6 +117,17 @@ class SyncEngine(
         }
     }
 
+    /** Templates and medicines changed offline. If the server refuses them, the patients' data must still sync. */
+    private suspend fun pushPrescriptionSetup() {
+        try {
+            prescriptionSetup.pushPending()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (e.isNetworkError()) throw e
+        }
+    }
+
     private suspend fun insertOrUpdate(table: String, id: String, row: JsonObject) {
         try {
             supabase.from(table).insert(row.forUpload())
@@ -141,15 +155,23 @@ class SyncEngine(
             var afterId = ZERO_UUID
             var newest: String? = null
             while (true) {
-                val result = supabase.postgrest.rpc(
-                    "sync_pull",
-                    buildJsonObject {
-                        put("p_table", table.tableName)
-                        put("p_since", since)
-                        put("p_after_id", afterId)
-                        put("p_limit", PAGE_SIZE)
-                    },
-                )
+                val result = try {
+                    supabase.postgrest.rpc(
+                        "sync_pull",
+                        buildJsonObject {
+                            put("p_table", table.tableName)
+                            put("p_since", since)
+                            put("p_after_id", afterId)
+                            put("p_limit", PAGE_SIZE)
+                        },
+                    )
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // The app is newer than the database: everything else must still sync.
+                    if (e.message.orEmpty().contains("Unknown table")) break
+                    throw e
+                }
                 val rows = (RecordJson.parseToJsonElement(result.data) as? JsonArray).orEmpty().map { it.jsonObject }
                 apply(table, rows)
                 val last = rows.lastOrNull() ?: break

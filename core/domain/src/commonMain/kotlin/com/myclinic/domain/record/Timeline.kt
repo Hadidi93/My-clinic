@@ -15,6 +15,7 @@ enum class TimelineKind {
     FOLLOW_UP,
     INVESTIGATION_REQUESTED,
     INVESTIGATION_RESULT,
+    PRESCRIPTION,
 }
 
 /**
@@ -50,6 +51,10 @@ object TimelineBuilder {
         val p = record.patient
         add(TimelineKind.PATIENT_ADDED, p.createdAt, p.fullName, p.primaryDiagnosis, RecordTable.PATIENTS, p.id)
 
+        record.prescriptions.filterNot { it.isCancelled }.forEach { rx ->
+            add(TimelineKind.PRESCRIPTION, rx.issuedAt ?: rx.createdAt, rx.items.joinToString(", ") { it.name }, rx.notes,
+                RecordTable.PRESCRIPTIONS, rx.id)
+        }
         record.complaints.forEach {
             add(TimelineKind.COMPLAINT, it.recordedAt ?: it.createdAt, it.complaint, it.hpi,
                 RecordTable.PRESENTING_COMPLAINTS, it.id)

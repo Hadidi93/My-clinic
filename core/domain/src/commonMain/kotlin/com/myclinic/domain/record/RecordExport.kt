@@ -64,6 +64,10 @@ object RecordExport {
             join(listOfNotNull(it.name, it.dose).joinToString(" "), opt(it.route), it.frequency,
                 if (it.isCurrent) labels.current else labels.stopped)
         })
+        add(section(RecordTable.PRESCRIPTIONS), record.prescriptions.filterNot { it.isCancelled }.map { rx ->
+            join(formatDate(rx.issuedAt ?: rx.createdAt), rx.diagnosis) +
+                rx.items.joinToString("") { "\n${it.name}: ${it.instructions}".trimEnd(':', ' ') } + (rx.notes?.let { "\n$it" } ?: "")
+        })
         add(section(RecordTable.FAMILY_HISTORY), record.familyHistory.map { join("${opt(it.relation)}: ${it.condition}", it.notes) })
         record.socialHistory?.let { s ->
             add(section(RecordTable.SOCIAL_HISTORY), listOf(join(

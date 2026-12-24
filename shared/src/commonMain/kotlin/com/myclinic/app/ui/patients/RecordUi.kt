@@ -149,6 +149,7 @@ fun TimelineKind.label(): String = stringResource(
         TimelineKind.FOLLOW_UP -> Res.string.tl_follow_up
         TimelineKind.INVESTIGATION_REQUESTED -> Res.string.tl_investigation_requested
         TimelineKind.INVESTIGATION_RESULT -> Res.string.tl_investigation_result
+        TimelineKind.PRESCRIPTION -> Res.string.tl_prescription
     },
 )
 

@@ -21,6 +21,7 @@ operated by **[your name or clinic/company name]**, [address], email
 |---|---|---|
 | Account: name, email, phone, specialty, grade, hospital, licence or staff number, profile photo, photo of licence/ID card | To verify that every user is a licensed professional, and to show colleagues who they are dealing with | While the account exists, then [period] |
 | Patient records entered by doctors: personal details, history, examination, investigations, surgery, photos and PDFs | To provide care; this is health data and treated as sensitive | As required for medical records under [Egyptian law / your policy, e.g. at least N years] |
+| Doctor's prescription paper: name, title, clinic address and phone, logo, templates, medicine list and (if the doctor adds one) signature | To print prescriptions. The signature can be used only by that doctor | Until the doctor deletes it or their account. Issued prescriptions stay in the patient's record |
 | Consults and referrals: who shared what, with whom, when, and the patient's consent date | To let doctors share **only** what the patient agreed to, for a limited time | Like the record |
 | Access log: who opened, changed, shared or exported a record, and when (no clinical content) | Security, and to answer patients' and regulators' questions | [period, e.g. 10 years] |
 | Phone push address (if notifications are allowed) | To deliver alerts such as "New consult request". **Alerts never contain patient details.** | Until sign-out or uninstall |
@@ -49,7 +50,8 @@ Patient data is shared only:
 - when the law requires it.
 
 A doctor can export a record as a PDF to give to the patient or for their
-care; once exported, the file is under that doctor's responsibility.
+care; once exported, the file is under that doctor's responsibility. The same
+applies to a prescription a doctor prints or shares.
 
 A doctor can also export a de-identified spreadsheet of their own patients
 for approved research or a service review. Names, ID and file numbers, phone

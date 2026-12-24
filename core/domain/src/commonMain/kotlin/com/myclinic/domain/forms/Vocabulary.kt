@@ -39,6 +39,7 @@ object Vocabulary {
         RecordTable.INVESTIGATION_REQUESTS to Localized("Investigation request", "طلب فحوصات"),
         RecordTable.INVESTIGATION_RESULTS to Localized("Investigation result", "نتيجة الفحوصات"),
         RecordTable.ATTACHMENTS to Localized("File", "ملف"),
+        RecordTable.PRESCRIPTIONS to Localized("Prescriptions", "الوصفات الطبية"),
     )
 
     val FIELDS: Map<String, Localized> = mapOf(

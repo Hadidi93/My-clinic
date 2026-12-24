@@ -2,6 +2,8 @@ package com.myclinic.app.data.media
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +29,13 @@ class ImageCompressor(
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         }
         ByteArrayOutputStream().use { out ->
-            bitmap.compress(Bitmap.CompressFormat.JPEG, quality, out)
+            // JPEG has no see-through parts: put a logo with a clear background on white, not black.
+            if (bitmap.hasAlpha()) {
+                val white = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+                Canvas(white).apply { drawColor(Color.WHITE); drawBitmap(bitmap, 0f, 0f, null) }
+                white.compress(Bitmap.CompressFormat.JPEG, quality, out)
+                white.recycle()
+            } else bitmap.compress(Bitmap.CompressFormat.JPEG, quality, out)
             bitmap.recycle()
             out.toByteArray()
         }

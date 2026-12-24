@@ -183,6 +183,10 @@ dependencies {
     // Background sync
     implementation(libs.work.runtime)
 
+    // Runs on the CI emulator: draws real prescription PDFs
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.koin.test)

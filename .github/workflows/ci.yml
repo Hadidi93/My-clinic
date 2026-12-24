@@ -56,7 +56,7 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           set -o pipefail
-          ./gradlew :core:domain:jvmTest :shared:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease --stacktrace 2>&1 | tee build.log
+          ./gradlew :core:domain:jvmTest :shared:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease --stacktrace 2>&1 | tee build.log
       - name: Show compile errors as annotations
         if: failure()
         run: .github/scripts/annotate-errors.sh build.log
@@ -90,6 +90,12 @@ jobs:
           name: my-clinic-release-apk
           path: app/build/outputs/apk/release/*.apk
           retention-days: 7
+      - name: Upload on-device checks (for the smoke test)
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-clinic-device-test-apk
+          path: app/build/outputs/apk/androidTest/debug/*.apk
+          retention-days: 1
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
@@ -198,6 +204,10 @@ jobs:
         with:
           name: my-clinic-release-apk
           path: release-apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: my-clinic-device-test-apk
+          path: test-apk
       - name: Enable KVM (hardware acceleration for the emulator)
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -212,7 +222,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           # The test build, then the shrunk/obfuscated release build (catches missing keep rules).
-          script: .github/scripts/smoke-test.sh app-apk && adb uninstall com.myclinic.app && .github/scripts/smoke-test.sh release-apk
+          script: .github/scripts/smoke-test.sh app-apk && .github/scripts/paper-test.sh && adb uninstall com.myclinic.app && .github/scripts/smoke-test.sh release-apk
       - name: Upload device log and screenshot
         if: always()
         uses: actions/upload-artifact@v4
@@ -222,4 +232,6 @@ jobs:
             logcat.txt
             screen.png
             ui.xml
+            paper-test.txt
+            paper-pictures/
           retention-days: 14

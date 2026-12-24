@@ -1,6 +1,7 @@
 package com.myclinic.domain.record
 
 import com.myclinic.domain.model.RecordSection
+import com.myclinic.domain.prescription.Prescription
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.JsonObject
 
@@ -25,7 +26,10 @@ enum class RecordTable(val tableName: String, val section: RecordSection) {
     INVESTIGATION_RESULTS("investigation_results", RecordSection.INVESTIGATIONS),
 
     /** Photos and PDFs. Their section depends on what they belong to (results, wound photos or documents). */
-    ATTACHMENTS("attachments", RecordSection.INVESTIGATIONS);
+    ATTACHMENTS("attachments", RecordSection.INVESTIGATIONS),
+
+    /** Issued prescriptions: written on their own screen, locked afterwards. Not shown in consults (they can carry the diagnosis). */
+    PRESCRIPTIONS("prescriptions", RecordSection.MEDICATIONS);
 
     companion object {
         fun fromTableName(name: String): RecordTable? = entries.firstOrNull { it.tableName == name }
@@ -84,6 +88,8 @@ object PatientRecordAssembler {
                     .thenByDescending { Dates.sortKey(it.createdAt) }),
             attachments = list(RecordTable.ATTACHMENTS, Attachment.serializer())
                 .sortedBy { Dates.sortKey(it.takenAt ?: it.createdAt) },
+            prescriptions = list(RecordTable.PRESCRIPTIONS, Prescription.serializer())
+                .sortedByDescending { Dates.sortKey(it.issuedAt ?: it.createdAt) },
         )
     }
 

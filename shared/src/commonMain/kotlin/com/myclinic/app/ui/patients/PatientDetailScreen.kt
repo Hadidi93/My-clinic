@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -199,6 +200,7 @@ fun PatientDetailScreen(
                                     isOwner = state.isOwner,
                                     discharged = record.patient.isDischarged,
                                     onDischarge = { if (record.patient.isDischarged) viewModel.setDischarged(false) else confirmDischarge = true },
+                                    onPrescribe = { onEdit(record.patient.id, RecordTable.PRESCRIPTIONS, null) },
                                     onConsult = { onConsult(record.patient.id) },
                                     onRefer = { onRefer(record.patient.id) },
                                     onOpenReferrals = onOpenReferrals,
@@ -371,6 +373,7 @@ private fun PatientActions(
     isOwner: Boolean,
     discharged: Boolean,
     onDischarge: () -> Unit,
+    onPrescribe: () -> Unit,
     onConsult: () -> Unit,
     onRefer: () -> Unit,
     onOpenReferrals: () -> Unit,
@@ -383,6 +386,8 @@ private fun PatientActions(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        AssistChip(onClick = onPrescribe, label = { Text(stringResource(Res.string.rx_write)) },
+            leadingIcon = { Icon(Icons.Filled.Medication, contentDescription = null) }, modifier = Modifier.heightIn(min = 48.dp))
         if (isOwner) {
             AssistChip(onClick = onConsult, label = { Text(stringResource(Res.string.ask_colleague)) },
                 leadingIcon = { Icon(Icons.Filled.Forum, contentDescription = null) }, modifier = Modifier.heightIn(min = 48.dp))
@@ -427,11 +432,14 @@ internal fun RecordTab(
     visibleSections: Set<RecordSection>? = null,
 ) {
     fun visible(section: RecordSection) = visibleSections == null || section in visibleSections
+    // A consult never includes the prescriptions themselves (they can show the diagnosis).
+    fun visible(table: RecordTable) = visible(table.section) && (visibleSections == null || table != RecordTable.PRESCRIPTIONS)
     val lang = currentAppLanguage()
     fun opt(v: String?) = v?.let { Vocabulary.option(it).get(lang) }
     val current = stringResource(Res.string.current)
     val stopped = stringResource(Res.string.stopped)
     val chronic = stringResource(Res.string.chronic)
+    val cancelled = stringResource(Res.string.rx_cancelled)
 
     val sections: List<Pair<RecordTable, List<EntryLine>>> = listOf(
         RecordTable.PRESENTING_COMPLAINTS to record.complaints.map {
@@ -448,6 +456,10 @@ internal fun RecordTab(
         RecordTable.MEDICATIONS to record.medications.map {
             EntryLine(it.id, listOfNotNull(it.name, it.dose).joinToString(" "),
                 listOfNotNull(opt(it.route), it.frequency, if (it.isCurrent) current else stopped).joinToString(" · "))
+        },
+        RecordTable.PRESCRIPTIONS to record.prescriptions.map { rx ->
+            EntryLine(rx.id, rx.items.joinToString(", ") { it.name },
+                listOfNotNull(formatDate(rx.issuedAt ?: rx.createdAt), cancelled.takeIf { rx.isCancelled }).joinToString(" · "))
         },
         RecordTable.ALLERGIES to record.allergies.map {
             EntryLine(it.id, it.allergen, listOfNotNull(opt(it.severity), it.reaction).joinToString(" · "))
@@ -485,8 +497,8 @@ internal fun RecordTab(
     )
     // Investigations go after the examination, before surgery.
     val beforeAll = sections.takeWhile { it.first != RecordTable.SURGICAL_CASES }
-    val beforeInvestigations = beforeAll.filter { visible(it.first.section) }
-    val afterInvestigations = sections.drop(beforeAll.size).filter { visible(it.first.section) }
+    val beforeInvestigations = beforeAll.filter { visible(it.first) }
+    val afterInvestigations = sections.drop(beforeAll.size).filter { visible(it.first) }
 
     LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (visible(RecordSection.IDENTIFIERS)) item { PersonalDataCard(record, editable, onEdit) }

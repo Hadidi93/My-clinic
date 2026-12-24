@@ -82,6 +82,10 @@
       address or date of birth; random study numbers with no key; ages 90+ grouped; dates
       year-month and free text left out unless chosen), ethics/audit confirmation required,
       one audit entry per exported patient before the file is made
+- [x] Prescriptions: verified doctors only, locked once issued, cancelled (never deleted), written to the audit log; the signature is private to its owner
+- [ ] Prescriptions: ask the Medical Syndicate or your lawyer (1) whether a printed signature is accepted or a hand
+      signature and stamp are required, (2) what must appear on the paper, (3) the rules for controlled medicines.
+      Until then, sign and stamp by hand, and do not use the app for controlled medicines
 - [ ] Before using exports for research: ethics committee (IRB) approval and, where the law
       requires it, a data-protection impact assessment. Free text and full dates make
       re-identification easier: choose them only when the study needs them

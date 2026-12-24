@@ -1,6 +1,7 @@
 package com.myclinic.domain.record
 
 import com.myclinic.domain.model.RecordSection
+import com.myclinic.domain.prescription.Prescription
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
@@ -313,6 +314,7 @@ data class PatientRecord(
     val investigationRequests: List<InvestigationRequest> = emptyList(),
     val investigationResults: List<InvestigationResult> = emptyList(),
     val attachments: List<Attachment> = emptyList(),
+    val prescriptions: List<Prescription> = emptyList(),
 ) {
     fun resultsFor(request: InvestigationRequest): List<InvestigationResult> =
         investigationResults.filter { it.requestId == request.id }

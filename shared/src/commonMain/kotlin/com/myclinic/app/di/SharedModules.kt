@@ -15,6 +15,10 @@ import com.myclinic.app.data.files.ClinicalFileStore
 import com.myclinic.app.data.local.LocalDatabase
 import com.myclinic.app.data.notifications.NotificationRepository
 import com.myclinic.app.data.notifications.SupabaseNotificationRepository
+import com.myclinic.app.data.prescription.PdfPrescriptionPaper
+import com.myclinic.app.data.prescription.PrescriptionPaper
+import com.myclinic.app.data.prescription.PrescriptionSetupRepository
+import com.myclinic.app.data.prescription.SupabasePrescriptionSetupRepository
 import com.myclinic.app.data.records.CachedPatientRepository
 import com.myclinic.app.data.records.PatientRepository
 import com.myclinic.app.data.staff.StaffRepository
@@ -38,6 +42,9 @@ import com.myclinic.app.ui.patients.EntryFormViewModel
 import com.myclinic.app.ui.patients.InvestigationViewModel
 import com.myclinic.app.ui.patients.PatientDetailViewModel
 import com.myclinic.app.ui.patients.PatientListViewModel
+import com.myclinic.app.ui.prescriptions.PrescriptionEditorViewModel
+import com.myclinic.app.ui.prescriptions.PrescriptionSetupViewModel
+import com.myclinic.app.ui.prescriptions.PrescriptionViewModel
 import com.myclinic.app.ui.profile.ChangePasswordViewModel
 import com.myclinic.app.ui.profile.DeleteAccountViewModel
 import com.myclinic.app.ui.profile.ProfileViewModel
@@ -95,6 +102,8 @@ val sharedDataModule = module {
     singleOf(::SupabaseConsultRepository) { bind<ConsultRepository>() }
     singleOf(::SupabaseAuditRepository) { bind<AuditRepository>() }
     singleOf(::SupabaseNotificationRepository) { bind<NotificationRepository>() }
+    singleOf(::SupabasePrescriptionSetupRepository) { bind<PrescriptionSetupRepository>() }
+    singleOf(::PdfPrescriptionPaper) { bind<PrescriptionPaper>() }
     singleOf(::CachedPatientRepository) { bind<PatientRepository>() }
     singleOf(::ClinicalFileStore)
     singleOf(::SyncEngine)
@@ -115,6 +124,9 @@ val viewModelModule = module {
     viewModelOf(::PatientListViewModel)
     viewModelOf(::PatientDetailViewModel)
     viewModelOf(::EntryFormViewModel)
+    viewModelOf(::PrescriptionEditorViewModel)
+    viewModelOf(::PrescriptionViewModel)
+    viewModelOf(::PrescriptionSetupViewModel)
     viewModelOf(::InvestigationViewModel)
     viewModelOf(::FileViewerViewModel)
     viewModelOf(::AccessLogViewModel)

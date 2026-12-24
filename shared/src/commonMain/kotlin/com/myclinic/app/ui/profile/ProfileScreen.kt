@@ -78,6 +78,7 @@ fun ProfileScreen(
     onSignOut: () -> Unit,
     onChangePassword: (() -> Unit)? = null,
     onDeleteProfile: (() -> Unit)? = null,
+    onPrescriptionSetup: (() -> Unit)? = null,
     viewModel: ProfileViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -265,6 +266,11 @@ fun ProfileScreen(
                 ErrorMessage(state.error?.message())
                 PrimaryButton(text = stringResource(Res.string.save), onClick = viewModel::save, loading = state.saving)
 
+                if (onPrescriptionSetup != null) {
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    Text(stringResource(Res.string.rx_title), style = MaterialTheme.typography.titleMedium)
+                    SecondaryButton(stringResource(Res.string.rx_setup_title), onClick = onPrescriptionSetup)
+                }
                 if (onChangePassword != null && onDeleteProfile != null) {
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
                     Text(stringResource(Res.string.account_section), style = MaterialTheme.typography.titleMedium)
