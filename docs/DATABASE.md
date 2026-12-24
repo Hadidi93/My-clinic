@@ -269,6 +269,8 @@ Consult screen.
    - their account is verified
    - identifiers and written documents (which usually show the name) are never
      visible through an anonymized consult
+   - patients of a doctor who deleted their account are locked (`locked_patients`,
+     migration 15): kept, but nobody can open them through the app
    - the patient's name, age and sex come with every consult that is not
      anonymized (migration 11); ID, file number, phone and address need the
      "Personal data" section

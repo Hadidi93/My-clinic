@@ -542,4 +542,43 @@
     <string name="document_file_missing">أضف صورة واحدة أو ملف PDF على الأقل.</string>
     <string name="consult_documents_warning">غالبًا ما تُظهر الأوراق المكتوبة اسم المريض أو رقمه القومي أو هاتفه. سيرى زميلك كل ما هو مكتوب فيها.</string>
     <string name="consult_documents_hidden_name">لا يمكن مشاركة المستندات أثناء إخفاء الاسم، لأن الأوراق المكتوبة تُظهره عادةً.</string>
+    <string name="account_section">الحساب</string>
+    <string name="change_password">تغيير كلمة المرور</string>
+    <string name="current_password">كلمة المرور الحالية</string>
+    <string name="change_password_done">تم تغيير كلمة المرور.</string>
+    <string name="error_wrong_password">كلمة المرور الحالية غير صحيحة</string>
+    <string name="error_current_password_missing">أدخل كلمة المرور الحالية</string>
+    <string name="error_password_same">اختر كلمة مرور مختلفة عن الحالية</string>
+    <string name="delete_profile">حذف ملفي الشخصي</string>
+    <string name="delete_profile_intro">سيؤدي هذا إلى حذف حسابك نهائيًا، ولا يمكن التراجع عنه.</string>
+    <string name="delete_profile_point_personal">يُحذف حساب الدخول والاسم والبريد الإلكتروني والهاتف والصورة والترخيص.</string>
+    <string name="delete_profile_point_records">تبقى سجلات مرضاك الذين أُنهيت متابعتهم محفوظة، لأن القانون يُلزم عادةً بحفظ السجلات الطبية، لكن لن يتمكن أحد من فتحها في التطبيق.</string>
+    <string name="delete_profile_point_log">يبقى سجل النشاط دون اسمك. وتنتهي الاستشارات والإدارة المشتركة.</string>
+    <string name="delete_profile_only_admin">أنت المسؤول الوحيد، لذلك لا يمكنك حذف حسابك. يجب أن يصبح طبيب معتمد آخر مسؤولًا أولًا.</string>
+    <string name="delete_profile_active_patients_help">انقلهم إلى زميل (إحالة ← نقل) أو أنهِ متابعتهم، ثم عُد إلى هنا.</string>
+    <string name="delete_profile_unsynced">بعض التغييرات على هذا الهاتف لم تُرفع بعد. اتصل بالإنترنت وانتظر قليلًا ثم حاول مرة أخرى.</string>
+    <string name="delete_profile_understood">أفهم أنه لا يمكنني استعادة حسابي أو الوصول إلى هذه السجلات.</string>
+    <string name="delete_profile_confirm_title">حذف ملفك الشخصي نهائيًا؟</string>
+    <string name="delete_profile_confirm_body">سيتم تسجيل خروجك ولن يعود حسابك موجودًا.</string>
+    <string name="delete_profile_done">تم حذف ملفك الشخصي.</string>
+    <string name="export_include_documents">إضافة المستندات المكتوبة (%1$d) كصفحات إضافية</string>
+    <string name="export_documents_warning">غالبًا ما تُظهر الأوراق المكتوبة اسم المريض أو رقمه القومي أو هاتفه.</string>
+    <string name="export_documents_not_loaded">تعذّر تحميل أحد المستندات، لذلك لم يُصدَّر شيء. اتصل بالإنترنت وحاول مرة أخرى، أو صدّر الملف بدون المستندات.</string>
+    <string name="export_documents_too_many">تحتوي المستندات على أكثر من %1$d صفحة، وهذا كثير على ملف PDF واحد. صدّر الملف بدون المستندات.</string>
+    <plurals name="delete_profile_active_patients">
+        <item quantity="zero">ما زال لديك مرضى قيد المتابعة، عددهم: %1$d</item>
+        <item quantity="one">ما زال لديك مرضى قيد المتابعة، عددهم: %1$d</item>
+        <item quantity="two">ما زال لديك مرضى قيد المتابعة، عددهم: %1$d</item>
+        <item quantity="few">ما زال لديك مرضى قيد المتابعة، عددهم: %1$d</item>
+        <item quantity="many">ما زال لديك مرضى قيد المتابعة، عددهم: %1$d</item>
+        <item quantity="other">ما زال لديك مرضى قيد المتابعة، عددهم: %1$d</item>
+    </plurals>
+    <plurals name="delete_profile_locked">
+        <item quantity="zero">ستُقفل على الجميع سجلات المرضى الذين أُنهيت متابعتهم، عددهم: %1$d. صدّر ما تحتاجه أولًا.</item>
+        <item quantity="one">ستُقفل على الجميع سجلات المرضى الذين أُنهيت متابعتهم، عددهم: %1$d. صدّر ما تحتاجه أولًا.</item>
+        <item quantity="two">ستُقفل على الجميع سجلات المرضى الذين أُنهيت متابعتهم، عددهم: %1$d. صدّر ما تحتاجه أولًا.</item>
+        <item quantity="few">ستُقفل على الجميع سجلات المرضى الذين أُنهيت متابعتهم، عددهم: %1$d. صدّر ما تحتاجه أولًا.</item>
+        <item quantity="many">ستُقفل على الجميع سجلات المرضى الذين أُنهيت متابعتهم، عددهم: %1$d. صدّر ما تحتاجه أولًا.</item>
+        <item quantity="other">ستُقفل على الجميع سجلات المرضى الذين أُنهيت متابعتهم، عددهم: %1$d. صدّر ما تحتاجه أولًا.</item>
+    </plurals>
 </resources>

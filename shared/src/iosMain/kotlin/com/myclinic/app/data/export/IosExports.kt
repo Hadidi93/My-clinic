@@ -1,5 +1,7 @@
 package com.myclinic.app.data.export
 
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asSkiaBitmap
 import com.myclinic.app.ui.files.toNSData
 import com.myclinic.domain.record.CsvFile
 import com.myclinic.domain.record.RecordDocument
@@ -32,7 +34,10 @@ import platform.UIKit.NSStringDrawingUsesLineFragmentOrigin
 import platform.UIKit.NSTextAlignmentNatural
 import platform.UIKit.NSWritingDirectionNatural
 import platform.UIKit.UIColor
+import org.jetbrains.skia.EncodedImageFormat
+import org.jetbrains.skia.Image
 import platform.UIKit.UIFont
+import platform.UIKit.UIImage
 import platform.UIKit.UIGraphicsPDFRenderer
 import platform.UIKit.UIGraphicsPDFRendererContext
 import platform.UIKit.UIGraphicsPDFRendererFormat
@@ -76,13 +81,14 @@ class IosResearchZipWriter : ResearchZipWriter {
  */
 class IosRecordPdfWriter : RecordPdfWriter {
 
-    override suspend fun write(doc: RecordDocument, doctorName: String, title: String): ExportedFile {
+    override suspend fun write(doc: RecordDocument, doctorName: String, title: String, papers: List<ExportPaper>): ExportedFile {
         val confidential = getString(Res.string.export_confidential)
         val footer = getString(Res.string.export_footer)
             .replace("%1\$s", doctorName).replace("%2\$s", formatLocalDateTime(Dates.now()))
         val pageLabel = getString(Res.string.export_page)
         return withContext(Dispatchers.Default) {
             cleanUpExports()
+            val pictures = papers.map { paper -> paper.caption to paper.pages.map { it.toUIImage() } }
             val path = "${exportsDir()}/${Uuid.random()}.pdf"
             val renderer = UIGraphicsPDFRenderer(bounds = CGRectMake(0.0, 0.0, PAGE_W, PAGE_H), format = UIGraphicsPDFRendererFormat())
             renderer.writePDFToURL(NSURL.fileURLWithPath(path), withActions = { context ->
@@ -95,6 +101,14 @@ class IosRecordPdfWriter : RecordPdfWriter {
                         draw(section.heading, heading, 4.0)
                         section.lines.forEach { draw("• $it", body, 3.0) }
                         y += 8.0
+                    }
+                    // Written papers: one page each, as large as fits under the caption.
+                    pictures.forEach { (caption, images) ->
+                        images.forEachIndexed { i, image ->
+                            newPage()
+                            draw(if (images.size > 1) "$caption (${i + 1}/${images.size})" else caption, heading, 6.0)
+                            drawImage(image)
+                        }
                     }
                     finish()
                 }
@@ -141,7 +155,7 @@ class IosRecordPdfWriter : RecordPdfWriter {
             t.boundingRectWithSize(CGSizeMake(CONTENT_W, 100_000.0), NSStringDrawingUsesLineFragmentOrigin, null)
                 .useContents { size.height }
 
-        private fun newPage() {
+        fun newPage() {
             if (page > 0) drawFooter()
             context.beginPage()
             page++
@@ -165,6 +179,13 @@ class IosRecordPdfWriter : RecordPdfWriter {
             y += spaceAfter
         }
 
+        /** Fills the rest of the page with [image], keeping its shape. */
+        fun drawImage(image: UIImage) {
+            val (w, h) = image.size.useContents { width to height }
+            val scale = minOf(CONTENT_W / w, (PAGE_H - MARGIN - 16.0 - y) / h)
+            image.drawInRect(CGRectMake((PAGE_W - w * scale) / 2, y, w * scale, h * scale))
+        }
+
         fun finish() {
             if (page == 0) newPage()
             drawFooter()
@@ -173,6 +194,12 @@ class IosRecordPdfWriter : RecordPdfWriter {
         private fun pieces(value: String): List<String> = value.split('\n').flatMap { line ->
             if (line.length <= 1500) listOf(line) else line.chunked(1500)
         }
+    }
+
+    /** As JPEG, so that photos don't make the PDF huge. */
+    private fun ImageBitmap.toUIImage(): UIImage {
+        val jpeg = Image.makeFromBitmap(asSkiaBitmap()).encodeToData(EncodedImageFormat.JPEG, 85) ?: error("Can't encode picture")
+        return UIImage(data = jpeg.bytes.toNSData())
     }
 
     private companion object {

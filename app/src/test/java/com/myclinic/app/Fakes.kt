@@ -32,7 +32,9 @@ class FakeAuthRepository : AuthRepository {
 
     override suspend fun signUp(fullName: String, email: String, password: String, language: String) = Result.success(Unit)
     override suspend fun sendPasswordReset(email: String) = Result.success(Unit)
-    override suspend fun updatePassword(newPassword: String) = Result.success(Unit)
+    val newPasswords = mutableListOf<String>()
+    override suspend fun updatePassword(newPassword: String): Result<Unit> { newPasswords += newPassword; return Result.success(Unit) }
+    override suspend fun onAccountDeleted() { linkMessage.value = com.myclinic.app.data.auth.LinkMessage.ACCOUNT_DELETED; state.value = AuthState.SignedOut }
     override suspend fun signOut() { state.value = AuthState.SignedOut }
     override fun handleDeepLink(url: String?) = Unit
 }
@@ -71,6 +73,10 @@ class FakeDoctorRepository(var stored: Doctor? = null) : DoctorRepository {
     override suspend fun doctorsAwaitingVerification() = Result.success(emptyList<Doctor>())
     override suspend fun setVerification(doctorId: String, status: VerificationStatus, note: String?) = Result.success(Unit)
     override suspend fun reviewGrade(doctorId: String, approve: Boolean) = Result.success(Unit)
+    var deletion = com.myclinic.app.data.doctor.DeletionStatus()
+    var deleted = 0
+    override suspend fun deletionStatus() = Result.success(deletion)
+    override suspend fun deleteMyAccount(): Result<Unit> { deleted++; return Result.success(Unit) }
     override fun clear() { profile.value = null }
 }
 

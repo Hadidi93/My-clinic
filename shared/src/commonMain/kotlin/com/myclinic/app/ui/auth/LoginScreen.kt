@@ -40,13 +40,14 @@ fun LoginScreen(
         subtitle = stringResource(Res.string.login_subtitle),
     ) {
         linkMessage?.let { message ->
-            val verified = message == LinkMessage.EMAIL_VERIFIED_SIGN_IN
+            val verified = message == LinkMessage.EMAIL_VERIFIED_SIGN_IN || message == LinkMessage.ACCOUNT_DELETED
             MessageCard(
                 title = stringResource(
                     when (message) {
                         LinkMessage.EMAIL_VERIFIED_SIGN_IN -> Res.string.link_email_verified
                         LinkMessage.LINK_EXPIRED -> Res.string.link_expired
                         LinkMessage.RESET_LINK_FAILED -> Res.string.link_reset_failed
+                        LinkMessage.ACCOUNT_DELETED -> Res.string.delete_profile_done
                     },
                 ),
                 container = if (verified) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer,

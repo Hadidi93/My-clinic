@@ -38,6 +38,8 @@ import com.myclinic.app.ui.patients.EntryFormViewModel
 import com.myclinic.app.ui.patients.InvestigationViewModel
 import com.myclinic.app.ui.patients.PatientDetailViewModel
 import com.myclinic.app.ui.patients.PatientListViewModel
+import com.myclinic.app.ui.profile.ChangePasswordViewModel
+import com.myclinic.app.ui.profile.DeleteAccountViewModel
 import com.myclinic.app.ui.profile.ProfileViewModel
 import com.myclinic.app.ui.research.ResearchExportViewModel
 import com.myclinic.app.ui.root.RootViewModel
@@ -107,6 +109,8 @@ val viewModelModule = module {
     viewModelOf(::ResetPasswordViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::ProfileViewModel)
+    viewModelOf(::ChangePasswordViewModel)
+    viewModelOf(::DeleteAccountViewModel)
     viewModelOf(::AdminApprovalsViewModel)
     viewModelOf(::PatientListViewModel)
     viewModelOf(::PatientDetailViewModel)

@@ -30,6 +30,8 @@ import com.myclinic.domain.record.Attachment
 import com.myclinic.app.ui.patients.PatientDetailScreen
 import com.myclinic.app.ui.patients.PatientListScreen
 import com.myclinic.domain.record.DateFilter
+import com.myclinic.app.ui.profile.ChangePasswordScreen
+import com.myclinic.app.ui.profile.DeleteAccountScreen
 import com.myclinic.app.ui.profile.ProfileScreen
 import com.myclinic.domain.model.Doctor
 import kotlinx.serialization.Serializable
@@ -189,8 +191,14 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
             FileViewerScreen(onBack = { nav.popBackStack() })
         }
         composable<ProfileRoute> {
-            ProfileScreen(setupMode = false, onBack = { nav.popBackStack() }, onSignOut = onSignOut)
+            ProfileScreen(
+                setupMode = false, onBack = { nav.popBackStack() }, onSignOut = onSignOut,
+                onChangePassword = { nav.navigate(ChangePasswordRoute) },
+                onDeleteProfile = { nav.navigate(DeleteAccountRoute) },
+            )
         }
+        composable<ChangePasswordRoute> { ChangePasswordScreen(onBack = { nav.popBackStack() }) }
+        composable<DeleteAccountRoute> { DeleteAccountScreen(onBack = { nav.popBackStack() }) }
         composable<AdminApprovalsRoute> {
             // Also enforced on the server: non-admins get nothing back.
             if (doctor.isAdmin) {
@@ -225,8 +233,14 @@ fun StaffNavHost(staff: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
             StaffRequestScreen(onBack = { nav.popBackStack() })
         }
         composable<ProfileRoute> {
-            ProfileScreen(setupMode = false, onBack = { nav.popBackStack() }, onSignOut = onSignOut)
+            ProfileScreen(
+                setupMode = false, onBack = { nav.popBackStack() }, onSignOut = onSignOut,
+                onChangePassword = { nav.navigate(ChangePasswordRoute) },
+                onDeleteProfile = { nav.navigate(DeleteAccountRoute) },
+            )
         }
+        composable<ChangePasswordRoute> { ChangePasswordScreen(onBack = { nav.popBackStack() }) }
+        composable<DeleteAccountRoute> { DeleteAccountScreen(onBack = { nav.popBackStack() }) }
     }
 }
 

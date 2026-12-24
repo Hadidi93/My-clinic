@@ -5,6 +5,18 @@ import com.myclinic.domain.model.Doctor
 import com.myclinic.domain.model.VerificationStatus
 import com.myclinic.domain.validation.ProfileInput
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+/** What stands in the way of deleting my account, and what will happen to my records. */
+@Serializable
+data class DeletionStatus(
+    /** Must be transferred or discharged first. */
+    @SerialName("active_patients") val activePatients: Int = 0,
+    /** Discharged patients whose records will be kept but locked for everyone. */
+    @SerialName("locked_patients") val lockedPatients: Int = 0,
+    @SerialName("only_admin") val onlyAdmin: Boolean = false,
+)
 
 /** Reading and editing doctor profiles, plus the admin approval actions. */
 interface DoctorRepository {
@@ -26,6 +38,14 @@ interface DoctorRepository {
     /** Short-lived links for showing private images. Null if not available. */
     suspend fun photoUrl(path: String): String?
     suspend fun licenseDocumentUrl(path: String): String?
+
+    suspend fun deletionStatus(): Result<DeletionStatus>
+
+    /**
+     * Deletes my login and personal details for good (online only). The
+     * password must have been entered just before: the server checks this.
+     */
+    suspend fun deleteMyAccount(): Result<Unit>
 
     // Admin only (the server refuses these for everyone else).
     suspend fun doctorsAwaitingVerification(): Result<List<Doctor>>

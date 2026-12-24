@@ -2,11 +2,14 @@ package com.myclinic.app.data.export
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import androidx.compose.ui.graphics.asAndroidBitmap
 import com.myclinic.app.R
 import com.myclinic.domain.record.RecordDocument
 import kotlinx.coroutines.Dispatchers
@@ -33,10 +36,10 @@ class PdfExporter(
         dir.listFiles()?.forEach { it.delete() }
     }
 
-    override suspend fun write(doc: RecordDocument, doctorName: String, title: String): ExportedFile =
-        ExportedFile(writeFile(doc, doctorName).absolutePath, "application/pdf", title)
+    override suspend fun write(doc: RecordDocument, doctorName: String, title: String, papers: List<ExportPaper>): ExportedFile =
+        ExportedFile(writeFile(doc, doctorName, papers).absolutePath, "application/pdf", title)
 
-    private suspend fun writeFile(doc: RecordDocument, doctorName: String): File = withContext(Dispatchers.Default) {
+    private suspend fun writeFile(doc: RecordDocument, doctorName: String, papers: List<ExportPaper>): File = withContext(Dispatchers.Default) {
         cleanUp()
         val pdf = PdfDocument()
         val title = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply { textSize = 18f; typeface = Typeface.DEFAULT_BOLD; color = Color.BLACK }
@@ -104,6 +107,18 @@ class PdfExporter(
             draw(s.heading, heading, 4f)
             s.lines.forEach { draw("• $it", body, 3f) }
             y += 8f
+        }
+        // Written papers: one page each, as large as fits under the caption.
+        papers.forEach { paper ->
+            paper.pages.forEachIndexed { i, picture ->
+                newPage()
+                draw(if (paper.pages.size > 1) "${paper.caption} (${i + 1}/${paper.pages.size})" else paper.caption, heading, 6f)
+                val bitmap = picture.asAndroidBitmap()
+                val scale = minOf(CONTENT_WIDTH.toFloat() / bitmap.width, (PAGE_HEIGHT - MARGIN - 16 - y) / bitmap.height)
+                val w = bitmap.width * scale
+                val left = (PAGE_WIDTH - w) / 2
+                page!!.canvas.drawBitmap(bitmap, null, RectF(left, y, left + w, y + bitmap.height * scale), Paint(Paint.FILTER_BITMAP_FLAG))
+            }
         }
         finishPage()
 

@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -75,6 +76,8 @@ fun ProfileScreen(
     setupMode: Boolean,
     onBack: (() -> Unit)?,
     onSignOut: () -> Unit,
+    onChangePassword: (() -> Unit)? = null,
+    onDeleteProfile: (() -> Unit)? = null,
     viewModel: ProfileViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -261,6 +264,15 @@ fun ProfileScreen(
 
                 ErrorMessage(state.error?.message())
                 PrimaryButton(text = stringResource(Res.string.save), onClick = viewModel::save, loading = state.saving)
+
+                if (onChangePassword != null && onDeleteProfile != null) {
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    Text(stringResource(Res.string.account_section), style = MaterialTheme.typography.titleMedium)
+                    SecondaryButton(stringResource(Res.string.change_password), onClick = onChangePassword)
+                    TextButton(onClick = onDeleteProfile, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text(stringResource(Res.string.delete_profile), color = MaterialTheme.colorScheme.error)
+                    }
+                }
             }
         }
     }

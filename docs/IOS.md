@@ -72,7 +72,7 @@ file for iPhone. I add this step when your account is ready.
 
 ## 5. App Store review notes (later, for the public release)
 
-- Apple requires a way to **delete the account from inside the app**
+- Apple requires a way to **delete the account from inside the app**: Profile → Delete my profile
   (a request; medical records stay as the law requires).
 - Give Apple's reviewers a **demo doctor account with fake patients only**.
 - Health-data declarations: the same answers as RELEASE.md section 5.

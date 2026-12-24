@@ -107,6 +107,13 @@ class SupabaseAuthRepository(
         runCatching { supabase.auth.signOut() }
     }
 
+    override suspend fun onAccountDeleted() {
+        recoveryPending.value = false
+        _linkMessage.value = LinkMessage.ACCOUNT_DELETED
+        // Not signOut(): that asks the server, which doesn't know this account any more.
+        supabase.auth.clearSession()
+    }
+
     override fun handleDeepLink(url: String?) {
         val (isReset, code, linkError) = AuthLink.parse(url) ?: return
 

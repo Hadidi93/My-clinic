@@ -79,7 +79,7 @@ it, but that takes days.
 |---|---|
 | Does the app collect or share user data? | **Yes, collects.** No sharing with third parties (processors acting for you don't count as sharing) |
 | Encrypted in transit? | **Yes** |
-| Can users request deletion? | **Yes** (by email; medical records may be kept as law requires: explain in the policy) |
+| Can users request deletion? | **Yes** (in the app: Profile → Delete my profile, and by email; medical records may be kept as law requires: explain in the policy). Google also asks for a **web link**: add a "Delete your account" page with your contact email next to the privacy policy |
 | Personal info: name, email, phone, other (licence/staff number) | Collected · required · *Account management*, *App functionality* |
 | Photos | Collected · optional · *App functionality* (licence photo, clinical photos) |
 | Files and docs | Collected · optional · *App functionality* (PDF results) |

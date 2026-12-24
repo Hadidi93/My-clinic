@@ -1,5 +1,10 @@
 package com.myclinic.app.ui.patients
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.Checkbox
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.filled.Image
 import com.myclinic.domain.record.Attachment
 import com.myclinic.app.ui.components.CollapsingHeader
@@ -97,6 +102,7 @@ fun PatientDetailScreen(
 ) {
     val exportState by viewModel.exportState.collectAsStateWithLifecycle()
     var confirmExport by remember { mutableStateOf(false) }
+    var exportPapers by remember { mutableStateOf(false) }
     val share = rememberFileSharer()
     val language = currentAppLanguage()
     LaunchedEffect(exportState.share) {
@@ -198,7 +204,7 @@ fun PatientDetailScreen(
                                     onOpenReferrals = onOpenReferrals,
                                     onEndComanagement = { confirmEnd = true },
                                     onAccessLog = { onOpenAccessLog(record.patient.id) },
-                                    onExport = { confirmExport = true },
+                                    onExport = { exportPapers = false; confirmExport = true },
                                     working = endState.working || exportState.working,
                                 )
                             }
@@ -247,11 +253,45 @@ fun PatientDetailScreen(
             AlertDialog(
                 onDismissRequest = { confirmExport = false },
                 title = { Text(stringResource(Res.string.export_pdf)) },
-                text = { Text(stringResource(Res.string.export_warning)) },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(stringResource(Res.string.export_warning))
+                        val papers = record?.documents?.size ?: 0
+                        if (papers > 0) {
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = TouchTarget)
+                                    .toggleable(exportPapers, role = Role.Checkbox, onValueChange = { exportPapers = it }),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Checkbox(checked = exportPapers, onCheckedChange = null, modifier = Modifier.padding(end = 12.dp))
+                                Text(stringResource(Res.string.export_include_documents, papers))
+                            }
+                            if (exportPapers) {
+                                Text(stringResource(Res.string.export_documents_warning), style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error)
+                            }
+                        }
+                    }
+                },
                 confirmButton = {
-                    TextButton(onClick = { confirmExport = false; viewModel.export(language) }) { Text(stringResource(Res.string.export_confirm)) }
+                    TextButton(onClick = { confirmExport = false; viewModel.export(language, withDocuments = exportPapers) }) { Text(stringResource(Res.string.export_confirm)) }
                 },
                 dismissButton = { TextButton(onClick = { confirmExport = false }) { Text(stringResource(Res.string.cancel)) } },
+            )
+        }
+        exportState.papersProblem?.let { problem ->
+            AlertDialog(
+                onDismissRequest = viewModel::onExportHandled,
+                title = { Text(stringResource(Res.string.export_pdf)) },
+                text = {
+                    Text(
+                        when (problem) {
+                            PapersProblem.NOT_LOADED -> stringResource(Res.string.export_documents_not_loaded)
+                            PapersProblem.TOO_MANY -> stringResource(Res.string.export_documents_too_many, PatientDetailViewModel.MAX_PAPER_PAGES)
+                        },
+                    )
+                },
+                confirmButton = { TextButton(onClick = viewModel::onExportHandled) { Text(stringResource(Res.string.ok)) } },
             )
         }
         exportState.error?.let { e ->

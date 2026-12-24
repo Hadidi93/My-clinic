@@ -64,8 +64,10 @@ cross-border transfer here.]
 Patients can ask their doctor, or us at [contact email], to see, correct or
 obtain a copy of their data, to know who accessed it, or to withdraw consent
 for future sharing. Medical records may have to be kept for a minimum period
-by law even if deletion is requested. Users can delete their account by
-writing to [contact email]. You can also complain to the Egyptian Personal
+by law even if deletion is requested. Users can delete their account
+in the app (Profile → Delete my profile) or by writing to [contact email].
+This removes their login and personal details. Their patients' medical records
+are kept locked for as long as the law requires, and can't be opened in the app. You can also complain to the Egyptian Personal
 Data Protection Center (PDPC).
 
 ## 7. Children

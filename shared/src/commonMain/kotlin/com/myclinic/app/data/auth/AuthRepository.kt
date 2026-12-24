@@ -27,6 +27,8 @@ enum class LinkMessage {
     LINK_EXPIRED,
     /** A password-reset link didn't work. Request a new one. */
     RESET_LINK_FAILED,
+    /** Not a link: the user has just deleted their profile. */
+    ACCOUNT_DELETED,
 }
 
 /** Thrown (inside Result.failure) when an auth call fails; [error] says why. */
@@ -48,6 +50,9 @@ interface AuthRepository {
     suspend fun sendPasswordReset(email: String): Result<Unit>
     suspend fun updatePassword(newPassword: String): Result<Unit>
     suspend fun signOut()
+
+    /** The account no longer exists on the server: forget the login on this phone and say so on the sign-in screen. */
+    suspend fun onAccountDeleted()
 
     /** Hands email links (verify / reset), e.g. "myclinic://auth-callback/reset?code=…", to Supabase so it can finish the sign-in. */
     fun handleDeepLink(url: String?)

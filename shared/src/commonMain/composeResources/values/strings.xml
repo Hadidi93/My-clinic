@@ -510,4 +510,35 @@
     <string name="document_file_missing">Add at least one photo or PDF.</string>
     <string name="consult_documents_warning">Written papers often show the patient's name, ID or phone. Your colleague will see everything written on them.</string>
     <string name="consult_documents_hidden_name">Documents can't be shared while the name is hidden, because written papers usually show it.</string>
+    <string name="account_section">Account</string>
+    <string name="change_password">Change password</string>
+    <string name="current_password">Current password</string>
+    <string name="change_password_done">Your password has been changed.</string>
+    <string name="error_wrong_password">That isn't your current password</string>
+    <string name="error_current_password_missing">Enter your current password</string>
+    <string name="error_password_same">Choose a password different from the current one</string>
+    <string name="delete_profile">Delete my profile</string>
+    <string name="delete_profile_intro">This permanently deletes your account. It can't be undone.</string>
+    <string name="delete_profile_point_personal">Your login, name, email, phone, photo and licence are removed.</string>
+    <string name="delete_profile_point_records">Your discharged patients' records stay stored, as medical records usually must be kept by law, but nobody can open them in the app any more.</string>
+    <string name="delete_profile_point_log">The activity log stays, without your name. Consults and co-management end.</string>
+    <string name="delete_profile_only_admin">You are the only administrator, so you can't delete your account. Another approved doctor must become administrator first.</string>
+    <string name="delete_profile_active_patients_help">Transfer them to a colleague (Refer → Transfer) or mark them as discharged, then come back here.</string>
+    <string name="delete_profile_unsynced">Some changes on this phone haven't been uploaded yet. Connect to the internet, wait a moment and try again.</string>
+    <string name="delete_profile_understood">I understand that I can't get my account or my access to these records back.</string>
+    <string name="delete_profile_confirm_title">Delete your profile for good?</string>
+    <string name="delete_profile_confirm_body">You will be signed out and your account will no longer exist.</string>
+    <string name="delete_profile_done">Your profile has been deleted.</string>
+    <string name="export_include_documents">Add the written documents (%1$d) as extra pages</string>
+    <string name="export_documents_warning">Written papers often show the patient's name, ID or phone.</string>
+    <string name="export_documents_not_loaded">A document couldn't be loaded, so nothing was exported. Connect to the internet and try again, or export without documents.</string>
+    <string name="export_documents_too_many">The documents have more than %1$d pages, which is too many for one PDF. Export without documents.</string>
+    <plurals name="delete_profile_active_patients">
+        <item quantity="one">You still have %1$d active patient</item>
+        <item quantity="other">You still have %1$d active patients</item>
+    </plurals>
+    <plurals name="delete_profile_locked">
+        <item quantity="one">%1$d discharged patient will be locked for everyone. Export what you need first.</item>
+        <item quantity="other">%1$d discharged patients will be locked for everyone. Export what you need first.</item>
+    </plurals>
 </resources>

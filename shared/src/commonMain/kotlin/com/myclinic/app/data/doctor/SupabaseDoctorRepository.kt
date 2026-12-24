@@ -90,6 +90,21 @@ class SupabaseDoctorRepository(
     override suspend fun licenseDocumentUrl(path: String): String? =
         runCatching { supabase.storage.from(LICENSES).createSignedUrl(path, 5.minutes) }.getOrNull()
 
+    override suspend fun deletionStatus(): Result<DeletionStatus> = call {
+        reviewJson.decodeFromString(DeletionStatus.serializer(), supabase.postgrest.rpc("my_deletion_status").data)
+    }
+
+    override suspend fun deleteMyAccount(): Result<Unit> = call {
+        // Photo and licence files first: afterwards there is no account left to remove them with.
+        val folder = currentUserId()
+        for (bucket in listOf(AVATARS, LICENSES)) {
+            val files = supabase.storage.from(bucket).list(folder).map { "$folder/${it.name}" }
+            if (files.isNotEmpty()) supabase.storage.from(bucket).delete(files)
+        }
+        supabase.postgrest.rpc("delete_my_account")
+        Unit
+    }
+
     override suspend fun doctorsAwaitingVerification(): Result<List<Doctor>> = call {
         // New or changed accounts, and grade changes waiting for approval.
         val result = supabase.postgrest.rpc("admin_review_queue")

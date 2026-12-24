@@ -6,8 +6,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.myclinic.app.data.DataError
 import com.myclinic.app.data.audit.AuditRepository
+import com.myclinic.app.data.export.ExportPaper
 import com.myclinic.app.data.export.ExportedFile
 import com.myclinic.app.data.export.RecordPdfWriter
+import com.myclinic.app.ui.files.FileRenderer
+import com.myclinic.domain.forms.Vocabulary
+import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.getString
 import com.myclinic.domain.record.ExportLabels
 import com.myclinic.domain.record.RecordExport
@@ -49,8 +53,16 @@ data class PatientDetailUiState(
     val selectedTrend: Trend? = null,
 )
 
+/** Why the written papers couldn't be added to the PDF. Nothing is exported then, rather than leaving one out silently. */
+enum class PapersProblem { NOT_LOADED, TOO_MANY }
+
 /** Making a PDF of the record: [share] is the share sheet to open once ready. */
-data class ExportState(val working: Boolean = false, val share: ExportedFile? = null, val error: DataError? = null)
+data class ExportState(
+    val working: Boolean = false,
+    val share: ExportedFile? = null,
+    val error: DataError? = null,
+    val papersProblem: PapersProblem? = null,
+)
 
 /** Ending co-management from the record (co-manager side). */
 data class EndComanagementState(val working: Boolean = false, val ended: Boolean = false, val error: DataError? = null)
@@ -62,6 +74,7 @@ class PatientDetailViewModel(
     private val consults: ConsultRepository,
     private val audit: AuditRepository,
     private val pdf: RecordPdfWriter,
+    private val renderer: FileRenderer,
 ) : ViewModel() {
 
     private val _exportState = MutableStateFlow(ExportState())
@@ -70,11 +83,17 @@ class PatientDetailViewModel(
     /**
      * Exports the record as a PDF in [language]. The export is written to the
      * audit log first; if that fails (e.g. offline), nothing is exported.
+     * [withDocuments] adds the written papers as extra pages at the end.
      */
-    fun export(language: String) {
+    fun export(language: String, withDocuments: Boolean = false) {
         val record = state.value.record ?: return
         _exportState.value = ExportState(working = true)
         viewModelScope.launch {
+            val papers = if (withDocuments) {
+                loadPapers(record, language) ?: return@launch
+            } else {
+                emptyList()
+            }
             audit.logExport(patientId).onFailure { e ->
                 _exportState.value = ExportState(error = e.toDataError())
                 return@launch
@@ -96,11 +115,38 @@ class PatientDetailViewModel(
                         },
                     ),
                 )
-                pdf.write(doc, doctorRepository.myProfile.value?.fullName.orEmpty(), record.patient.fullName)
+                pdf.write(doc, doctorRepository.myProfile.value?.fullName.orEmpty(), record.patient.fullName, papers)
             }
                 .onSuccess { _exportState.value = ExportState(share = it) }
                 .onFailure { _exportState.value = ExportState(error = DataError.UNKNOWN) }
         }
+    }
+
+    /** All papers as pictures, or null (and the reason in the state) if one can't be loaded or there are too many pages. */
+    private suspend fun loadPapers(record: PatientRecord, language: String): List<ExportPaper>? {
+        val papers = mutableListOf<ExportPaper>()
+        var pages = 0
+        for (d in record.documents) {
+            val rendered = try {
+                val bytes = repository.loadFile(d.storagePath)
+                if (d.isPdf) renderer.pdfPages(bytes, PAPER_WIDTH_PX, MAX_PAPER_PAGES) else listOf(renderer.image(bytes, PAPER_PHOTO_PX)) to false
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _exportState.value = ExportState(papersProblem = PapersProblem.NOT_LOADED)
+                return null
+            }
+            pages += rendered.first.size
+            if (rendered.second || pages > MAX_PAPER_PAGES) {
+                _exportState.value = ExportState(papersProblem = PapersProblem.TOO_MANY)
+                return null
+            }
+            val caption = listOfNotNull(
+                d.docType?.let { Vocabulary.option(it).get(language) }, formatDate(d.docDate), d.caption?.takeIf { it.isNotBlank() },
+            ).joinToString(" · ")
+            papers += ExportPaper(caption, rendered.first)
+        }
+        return papers
     }
 
     fun onExportHandled() {
@@ -179,5 +225,12 @@ class PatientDetailViewModel(
                 JsonObject(mapOf("discharged_at" to if (discharged) JsonPrimitive(Dates.nowIso()) else JsonNull)),
             )
         }
+    }
+
+    companion object {
+        /** More pages than this could run out of memory and make a PDF too big to send. */
+        const val MAX_PAPER_PAGES = 30
+        private const val PAPER_WIDTH_PX = 1240
+        private const val PAPER_PHOTO_PX = 1600
     }
 }
