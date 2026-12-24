@@ -56,8 +56,9 @@ data class ProfileUiState(
     val gradePending: Boolean = false,
 ) {
     val input get() = ProfileInput(fullName, specialty, hospital, licenseNumber, phone)
-    val invalidFields: Set<ProfileField> get() = ProfileValidator.validate(input)
+    val invalidFields: Set<ProfileField> get() = ProfileValidator.validate(input, accountType)
     val isStaff: Boolean get() = accountType == AccountType.STAFF
+    val isSecretary: Boolean get() = accountType == AccountType.SECRETARY
     val facilityMissing: Boolean get() = isStaff && facilityId == null
 }
 

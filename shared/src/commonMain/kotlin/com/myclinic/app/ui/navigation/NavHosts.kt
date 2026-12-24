@@ -26,6 +26,11 @@ import com.myclinic.app.ui.audit.AccessLogScreen
 import com.myclinic.domain.consult.NotificationKind
 import com.myclinic.app.ui.patients.EntryFormScreen
 import com.myclinic.app.ui.patients.InvestigationScreen
+import com.myclinic.app.ui.secretary.AskDoctorScreen
+import com.myclinic.app.ui.secretary.SecretariesScreen
+import com.myclinic.app.ui.secretary.SecretaryBookScreen
+import com.myclinic.app.ui.secretary.SecretaryDiaryScreen
+import com.myclinic.app.ui.secretary.SecretaryHomeScreen
 import com.myclinic.app.ui.staff.StaffHomeScreen
 import com.myclinic.app.ui.staff.StaffRequestScreen
 import com.myclinic.domain.record.Attachment
@@ -93,6 +98,7 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
             NotificationKind.isReferral(openRequest) -> nav.navigate(ReferralsRoute) { launchSingleTop = true }
             openRequest == NotificationKind.ACCOUNT_REVIEW && doctor.isAdmin ->
                 nav.navigate(AdminApprovalsRoute) { launchSingleTop = true }
+            openRequest == NotificationKind.SECRETARY_REQUEST -> nav.navigate(SecretariesRoute) { launchSingleTop = true }
             else -> nav.navigate(NotificationsRoute) { launchSingleTop = true }
         }
         onOpenHandled()
@@ -148,6 +154,7 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                         NotificationKind.isConsult(n.kind) && consultId != null -> nav.navigate(ConsultRoute(consultId))
                         NotificationKind.isReferral(n.kind) -> nav.navigate(ReferralsRoute)
                         n.kind == NotificationKind.ACCOUNT_REVIEW && doctor.isAdmin -> nav.navigate(AdminApprovalsRoute)
+                        n.kind == NotificationKind.SECRETARY_REQUEST -> nav.navigate(SecretariesRoute)
                         else -> Unit
                     }
                 },
@@ -235,8 +242,10 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                 onChangePassword = { nav.navigate(ChangePasswordRoute) },
                 onDeleteProfile = { nav.navigate(DeleteAccountRoute) },
                 onPrescriptionSetup = { nav.navigate(PrescriptionSetupRoute) },
+                onSecretaries = { nav.navigate(SecretariesRoute) },
             )
         }
+        composable<SecretariesRoute> { SecretariesScreen(onBack = { nav.popBackStack() }) }
         composable<ChangePasswordRoute> { ChangePasswordScreen(onBack = { nav.popBackStack() }) }
         composable<DeleteAccountRoute> { DeleteAccountScreen(onBack = { nav.popBackStack() }) }
         composable<AdminApprovalsRoute> {
@@ -272,6 +281,48 @@ fun StaffNavHost(staff: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
         composable<StaffRequestRoute> {
             StaffRequestScreen(onBack = { nav.popBackStack() })
         }
+        composable<ProfileRoute> {
+            ProfileScreen(
+                setupMode = false, onBack = { nav.popBackStack() }, onSignOut = onSignOut,
+                onChangePassword = { nav.navigate(ChangePasswordRoute) },
+                onDeleteProfile = { nav.navigate(DeleteAccountRoute) },
+            )
+        }
+        composable<ChangePasswordRoute> { ChangePasswordScreen(onBack = { nav.popBackStack() }) }
+        composable<DeleteAccountRoute> { DeleteAccountScreen(onBack = { nav.popBackStack() }) }
+    }
+}
+
+/** Screens for secretaries: their doctors, and each doctor's appointments. No medical record is reachable from here. */
+@Composable
+fun SecretaryNavHost(secretary: Doctor, onSignOut: () -> Unit, openRequest: String?, onOpenHandled: () -> Unit) {
+    val nav = rememberNavController()
+    // A tapped "a doctor answered" notification: the first screen shows it.
+    LaunchedEffect(openRequest) {
+        if (openRequest != null) {
+            nav.popBackStack(SecretaryHomeRoute, inclusive = false)
+            onOpenHandled()
+        }
+    }
+    NavHost(navController = nav, startDestination = SecretaryHomeRoute) {
+        composable<SecretaryHomeRoute> {
+            SecretaryHomeScreen(
+                secretary = secretary,
+                onOpenProfile = { nav.navigate(ProfileRoute) },
+                onAskDoctor = { nav.navigate(AskDoctorRoute) },
+                onOpenDiary = { nav.navigate(SecretaryDiaryRoute(it)) },
+            )
+        }
+        composable<AskDoctorRoute> { AskDoctorScreen(onClose = { nav.popBackStack() }) }
+        composable<SecretaryDiaryRoute> { entry ->
+            val doctorId = entry.toRoute<SecretaryDiaryRoute>().doctorId
+            SecretaryDiaryScreen(
+                onBack = { nav.popBackStack() },
+                onBook = { day -> nav.navigate(SecretaryBookRoute(doctorId, day.toString())) },
+                onChange = { day, appointmentId -> nav.navigate(SecretaryBookRoute(doctorId, day.toString(), appointmentId)) },
+            )
+        }
+        composable<SecretaryBookRoute> { SecretaryBookScreen(onClose = { nav.popBackStack() }) }
         composable<ProfileRoute> {
             ProfileScreen(
                 setupMode = false, onBack = { nav.popBackStack() }, onSignOut = onSignOut,

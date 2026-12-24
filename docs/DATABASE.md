@@ -319,6 +319,16 @@ Consult screen.
      co-managed); consult readers never get an offline copy.
    - `my_patient_ids()` tells the phone which patients to delete from its
      cache when access ends.
+13. **Secretaries** (migration 18).
+   - A separate account type that no admin approves. It sees nothing until a
+     doctor accepts its request (`secretary_links`), and only while that link
+     is accepted and the doctor is verified. Either side can end it at once.
+   - The tables stay closed to it. The `secretary_*` functions return only
+     name, age, sex, phone and file number, plus the doctor's appointments.
+   - It can add patients (owned by the doctor), correct a name or phone, and
+     book or change appointments. All of it is in the activity log.
+   - An account that has ever had patients, or an administrator, can't become
+     a secretary.
 
 The same rules exist in Kotlin (`core/domain/.../permissions/`) so the app can
 hide buttons the server would refuse. **The server is the one that enforces

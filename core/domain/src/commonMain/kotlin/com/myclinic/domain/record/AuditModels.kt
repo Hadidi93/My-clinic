@@ -30,7 +30,7 @@ data class AuditEntry(
     val actorGrade: String? = null,
     val actorIsStaff: Boolean = false,
     val actorIsMe: Boolean = false,
-    /** "consult" or "staff" when the access came through a consult or a lab request. */
+    /** "consult", "staff" or "secretary" when it was done through a consult, a lab request or a secretary account. */
     val via: String? = null,
     /** For views: which section was opened. */
     val section: String? = null,

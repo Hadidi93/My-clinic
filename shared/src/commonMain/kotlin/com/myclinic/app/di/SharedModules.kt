@@ -21,6 +21,8 @@ import com.myclinic.app.data.prescription.PrescriptionSetupRepository
 import com.myclinic.app.data.prescription.SupabasePrescriptionSetupRepository
 import com.myclinic.app.data.records.CachedPatientRepository
 import com.myclinic.app.data.records.PatientRepository
+import com.myclinic.app.data.secretary.SecretaryRepository
+import com.myclinic.app.data.secretary.SupabaseSecretaryRepository
 import com.myclinic.app.data.staff.StaffRepository
 import com.myclinic.app.data.staff.SupabaseStaffRepository
 import com.myclinic.app.data.sync.SyncEngine
@@ -52,6 +54,10 @@ import com.myclinic.app.ui.profile.DeleteAccountViewModel
 import com.myclinic.app.ui.profile.ProfileViewModel
 import com.myclinic.app.ui.research.ResearchExportViewModel
 import com.myclinic.app.ui.root.RootViewModel
+import com.myclinic.app.ui.secretary.AskDoctorViewModel
+import com.myclinic.app.ui.secretary.SecretariesViewModel
+import com.myclinic.app.ui.secretary.SecretaryBookViewModel
+import com.myclinic.app.ui.secretary.SecretaryDiaryViewModel
 import com.myclinic.app.ui.staff.StaffHomeViewModel
 import com.myclinic.app.ui.staff.StaffRequestViewModel
 import io.github.jan.supabase.SupabaseClient
@@ -101,6 +107,7 @@ val sharedDataModule = module {
     singleOf(::SupabaseDoctorRepository) { bind<DoctorRepository>() }
     singleOf(::SupabaseFacilityRepository) { bind<FacilityRepository>() }
     singleOf(::SupabaseStaffRepository) { bind<StaffRepository>() }
+    singleOf(::SupabaseSecretaryRepository) { bind<SecretaryRepository>() }
     singleOf(::SupabaseConsultRepository) { bind<ConsultRepository>() }
     singleOf(::SupabaseAuditRepository) { bind<AuditRepository>() }
     singleOf(::SupabaseNotificationRepository) { bind<NotificationRepository>() }
@@ -141,6 +148,10 @@ val viewModelModule = module {
     viewModelOf(::NewReferralViewModel)
     viewModelOf(::ReferralsViewModel)
     viewModelOf(::NotificationsViewModel)
+    viewModelOf(::SecretariesViewModel)
+    viewModelOf(::AskDoctorViewModel)
+    viewModelOf(::SecretaryDiaryViewModel)
+    viewModelOf(::SecretaryBookViewModel)
     viewModelOf(::StaffHomeViewModel)
     viewModelOf(::StaffRequestViewModel)
 }

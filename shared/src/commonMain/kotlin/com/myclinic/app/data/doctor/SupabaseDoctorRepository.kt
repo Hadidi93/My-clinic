@@ -46,11 +46,13 @@ class SupabaseDoctorRepository(
         facilityId: String?,
         grade: String?,
     ): Result<Doctor> {
+        // A secretary has no licence, specialty or hospital to check: nothing old stays behind.
+        val professional = accountType != AccountType.SECRETARY
         val update = DoctorProfileUpdate(
             fullName = input.fullName.trim(),
-            specialty = input.specialty.trim(),
-            hospital = input.hospital.trim(),
-            licenseNumber = ProfileValidator.cleanLicense(input.licenseNumber),
+            specialty = input.specialty.trim().takeIf { professional }.orEmpty(),
+            hospital = input.hospital.trim().takeIf { professional }.orEmpty(),
+            licenseNumber = ProfileValidator.cleanLicense(input.licenseNumber).takeIf { professional }.orEmpty(),
             phone = ProfileValidator.cleanPhone(input.phone),
             preferredLanguage = language,
             accountType = accountType.dbValue,

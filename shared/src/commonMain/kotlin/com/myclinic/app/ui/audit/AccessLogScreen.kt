@@ -145,6 +145,8 @@ fun AccessLogScreen(onBack: () -> Unit, viewModel: AccessLogViewModel = koinView
                                 when (e.via) {
                                     "consult" -> Text(stringResource(Res.string.audit_via_consult), style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.tertiary)
+                                    "secretary" -> Text(stringResource(Res.string.audit_via_secretary), style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.tertiary)
                                     "staff" -> Text(stringResource(Res.string.audit_via_department), style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.tertiary)
                                 }
@@ -180,6 +182,7 @@ private fun entryText(e: AuditEntry, showPatient: Boolean): String {
             "consults", "consult_messages" -> stringResource(Res.string.consults_title)
             "referrals" -> stringResource(Res.string.referrals_title)
             "doctors" -> stringResource(Res.string.audit_account)
+            "secretary_links" -> stringResource(Res.string.account_secretary)
             else -> e.tableName
         }
     val action = stringResource(

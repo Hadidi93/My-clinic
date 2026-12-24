@@ -52,6 +52,9 @@ class DiaryViewModel(
         DiaryState(false, d, Diary.onDay(Diary.all(records, me?.id), d), me?.appointmentMinutes ?: 20, e)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DiaryState())
 
+    /** Bookings made by a secretary come from the server. */
+    fun refresh() = patients.startSync()
+
     fun onDay(value: LocalDate) { day.value = value }
     fun move(days: Int) = day.update { it.plus(days, DateTimeUnit.DAY) }
 
@@ -99,12 +102,24 @@ data class BookingState(
     val error: DataError? = null,
 )
 
+/** What the booking form can ask for; the doctor's and the secretary's screens share the form. */
+interface BookingActions {
+    fun onQuery(text: String)
+    fun onPatient(patient: Patient?)
+    fun onStart(iso: String)
+    fun onMinutes(minutes: Int)
+    fun onVisitType(type: String)
+    /** Books it; if it overlaps another visit only after [confirmed]. */
+    fun save(confirmed: Boolean = false)
+    fun dismissClash()
+}
+
 /** Booking a visit, or moving one. */
 class BookAppointmentViewModel(
     savedStateHandle: SavedStateHandle,
     private val patients: PatientRepository,
     private val doctors: DoctorRepository,
-) : ViewModel() {
+) : ViewModel(), BookingActions {
     private val patientId: String? = savedStateHandle[BookAppointmentRoute::patientId.name]
     private val appointmentId: String? = savedStateHandle[BookAppointmentRoute::appointmentId.name]
     private val day: LocalDate = Dates.localDate(savedStateHandle[BookAppointmentRoute::day.name]) ?: Dates.today()
@@ -151,15 +166,14 @@ class BookAppointmentViewModel(
         }
     }
 
-    fun onQuery(text: String) = change { it.copy(query = text) }
-    fun onPatient(patient: Patient?) = change { if (it.editing) it else it.copy(patient = patient, query = "") }
-    fun onStart(iso: String) = change { it.copy(startsAt = iso) }
-    fun onMinutes(minutes: Int) = change { it.copy(minutes = minutes.coerceIn(Diary.MIN_LENGTH, Diary.MAX_LENGTH)) }
-    fun onVisitType(type: String) = change { it.copy(visitType = type) }
-    fun dismissClash() = _state.update { it.copy(askClash = false) }
+    override fun onQuery(text: String) = change { it.copy(query = text) }
+    override fun onPatient(patient: Patient?) = change { if (it.editing) it else it.copy(patient = patient, query = "") }
+    override fun onStart(iso: String) = change { it.copy(startsAt = iso) }
+    override fun onMinutes(minutes: Int) = change { it.copy(minutes = minutes.coerceIn(Diary.MIN_LENGTH, Diary.MAX_LENGTH)) }
+    override fun onVisitType(type: String) = change { it.copy(visitType = type) }
+    override fun dismissClash() = _state.update { it.copy(askClash = false) }
 
-    /** Books it; if it overlaps another visit only after [confirmed]. */
-    fun save(confirmed: Boolean = false) {
+    override fun save(confirmed: Boolean) {
         val s = _state.value
         val patient = s.patient
         val start = Dates.instant(s.startsAt)

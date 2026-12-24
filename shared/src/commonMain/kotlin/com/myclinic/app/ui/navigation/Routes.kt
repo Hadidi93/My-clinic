@@ -57,6 +57,16 @@ import kotlinx.serialization.Serializable
 /** De-identified spreadsheet of the doctor's own patients, for research or audit. */
 @Serializable object ResearchExportRoute
 
+/** The doctor's own secretaries and the requests waiting. */
+@Serializable object SecretariesRoute
+
+// Secretaries
+@Serializable object SecretaryHomeRoute
+@Serializable object AskDoctorRoute
+@Serializable data class SecretaryDiaryRoute(val doctorId: String)
+/** Booking ([appointmentId] = null) or moving a visit. [day]: "yyyy-MM-dd", the day it is on. */
+@Serializable data class SecretaryBookRoute(val doctorId: String, val day: String, val appointmentId: String? = null)
+
 // Lab/radiology staff
 @Serializable object StaffHomeRoute
 @Serializable data class StaffRequestRoute(val requestId: String)

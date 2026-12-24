@@ -4,6 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -27,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.myclinic.app.ui.components.AppTextField
 import com.myclinic.app.ui.components.ErrorMessage
@@ -76,6 +79,10 @@ fun DiaryScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     var settings by rememberSaveable { mutableStateOf(false) }
+    LifecycleResumeEffect(Unit) {
+        viewModel.refresh()
+        onPauseOrDispose { }
+    }
     RxScaffold(
         stringResource(Res.string.ap_title), onBack,
         bottomBar = {
@@ -84,20 +91,7 @@ fun DiaryScreen(
             }
         },
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { viewModel.move(-1) }) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(Res.string.ap_previous_day))
-            }
-            Box(Modifier.weight(1f)) {
-                DateField(
-                    stringResource(if (state.day == Dates.today()) Res.string.ap_today else Res.string.ap_day),
-                    state.day.toString(), error = null, withTime = false,
-                ) { v -> viewModel.onDay(Dates.localDate(v) ?: Dates.today()) } // clearing the date goes back to today
-            }
-            IconButton(onClick = { viewModel.move(1) }) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(Res.string.ap_next_day))
-            }
-        }
+        DayPicker(state.day, viewModel::onDay, viewModel::move)
         if (state.loading) {
             FullScreenLoading()
             return@RxScaffold
@@ -109,8 +103,12 @@ fun DiaryScreen(
                 item, open = open == item.appointment.id,
                 onToggle = { open = if (open == item.appointment.id) null else item.appointment.id },
                 onStatus = { viewModel.setStatus(item, it) },
-                onChange = { onChange(item.appointment) }, onOpenPatient = { onOpenPatient(item.patient.id) },
-            )
+                onChange = { onChange(item.appointment) },
+            ) {
+                TextButton(onClick = { onOpenPatient(item.patient.id) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(Res.string.ap_open_patient))
+                }
+            }
         }
         TextButton(onClick = { settings = !settings }, modifier = Modifier.heightIn(min = 48.dp)) {
             Text(stringResource(Res.string.ap_usual_length, state.usualMinutes))
@@ -123,9 +121,31 @@ fun DiaryScreen(
     }
 }
 
+/** The day being shown, with arrows to the days around it. */
 @Composable
-private fun VisitCard(
-    item: DiaryItem, open: Boolean, onToggle: () -> Unit, onStatus: (String) -> Unit, onChange: () -> Unit, onOpenPatient: () -> Unit,
+internal fun DayPicker(day: LocalDate, onDay: (LocalDate) -> Unit, onMove: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { onMove(-1) }) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(Res.string.ap_previous_day))
+        }
+        Box(Modifier.weight(1f)) {
+            DateField(
+                stringResource(if (day == Dates.today()) Res.string.ap_today else Res.string.ap_day),
+                day.toString(), error = null, withTime = false,
+            ) { v -> onDay(Dates.localDate(v) ?: Dates.today()) } // clearing the date goes back to today
+        }
+        IconButton(onClick = { onMove(1) }) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(Res.string.ap_next_day))
+        }
+    }
+}
+
+/** An opened visit also shows [details] and what else can be done with it ([extra]). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun VisitCard(
+    item: DiaryItem, open: Boolean, onToggle: () -> Unit, onStatus: (String) -> Unit, onChange: () -> Unit,
+    details: @Composable () -> Unit = {}, extra: @Composable () -> Unit,
 ) {
     val lang = currentAppLanguage()
     val a = item.appointment
@@ -140,20 +160,27 @@ private fun VisitCard(
                 color = if (a.takesTime) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
             )
             if (open) {
+                details()
                 ChoiceChips(chips(AppointmentStatus.LABELS), a.status, onStatus)
-                Row {
+                FlowRow {
                     TextButton(onClick = onChange, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.ap_change)) }
-                    TextButton(onClick = onOpenPatient, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.ap_open_patient)) }
+                    extra()
                 }
             }
         }
     }
 }
 
-/** Booking a visit, or moving one. */
+/** Booking a visit, or moving one, as the doctor. */
 @Composable
 fun BookAppointmentScreen(onClose: () -> Unit, onAddPatient: () -> Unit, viewModel: BookAppointmentViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    BookingForm(state, viewModel, onClose, onAddPatient)
+}
+
+/** The booking form. [onAddPatient]: the patient isn't in the list yet. */
+@Composable
+internal fun BookingForm(state: BookingState, actions: BookingActions, onClose: () -> Unit, onAddPatient: () -> Unit) {
     LaunchedEffect(state.saved) { if (state.saved) onClose() }
     RxScaffold(stringResource(if (state.editing) Res.string.ap_change_title else Res.string.ap_book), onClose) {
         if (state.loading) {
@@ -168,17 +195,17 @@ fun BookAppointmentScreen(onClose: () -> Unit, onAddPatient: () -> Unit, viewMod
         if (patient != null) {
             Text(patient.fullName, style = MaterialTheme.typography.titleLarge)
             if (!state.editing) {
-                TextButton(onClick = { viewModel.onPatient(null) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                TextButton(onClick = { actions.onPatient(null) }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(Res.string.ap_other_patient))
                 }
             }
         } else {
             AppTextField(
-                state.query, viewModel::onQuery, stringResource(Res.string.ap_find_patient),
+                state.query, actions::onQuery, stringResource(Res.string.ap_find_patient),
                 error = if (state.showErrors) stringResource(Res.string.ap_patient_missing) else null,
             )
             state.matches.forEach { p ->
-                Card(Modifier.fillMaxWidth().clickable { viewModel.onPatient(p) }) {
+                Card(Modifier.fillMaxWidth().clickable { actions.onPatient(p) }) {
                     Column(Modifier.padding(16.dp)) {
                         Text(p.fullName, style = MaterialTheme.typography.titleSmall)
                         listOfNotNull(p.fileNumber, p.phone).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { HelpText(it) }
@@ -189,7 +216,7 @@ fun BookAppointmentScreen(onClose: () -> Unit, onAddPatient: () -> Unit, viewMod
         }
 
         DateField(
-            stringResource(Res.string.ap_when), state.startsAt, withTime = true, onChange = viewModel::onStart,
+            stringResource(Res.string.ap_when), state.startsAt, withTime = true, onChange = actions::onStart,
             error = if (state.showErrors && state.startsAt.isEmpty()) stringResource(Res.string.ap_time_missing) else null,
         )
         if (state.inPast) HelpText(stringResource(Res.string.ap_past))
@@ -197,9 +224,9 @@ fun BookAppointmentScreen(onClose: () -> Unit, onAddPatient: () -> Unit, viewMod
         ChoiceChips(
             (Diary.LENGTHS + state.minutes).distinct().sorted().map { it.toString() to stringResource(Res.string.ap_minutes, it) },
             state.minutes.toString(),
-        ) { viewModel.onMinutes(it.toInt()) }
+        ) { actions.onMinutes(it.toInt()) }
         SectionTitle(stringResource(Res.string.ap_type))
-        ChoiceChips(chips(VisitType.LABELS), state.visitType, viewModel::onVisitType)
+        ChoiceChips(chips(VisitType.LABELS), state.visitType, actions::onVisitType)
 
         if (state.clashes.isNotEmpty()) {
             MessageCard(
@@ -208,13 +235,13 @@ fun BookAppointmentScreen(onClose: () -> Unit, onAddPatient: () -> Unit, viewMod
             )
         }
         ErrorMessage(state.error?.message())
-        PrimaryButton(stringResource(Res.string.save), { viewModel.save() }, loading = state.saving)
+        PrimaryButton(stringResource(Res.string.save), { actions.save() }, loading = state.saving)
     }
     if (state.askClash) {
         AskDialog(
             stringResource(Res.string.ap_clash), stringResource(Res.string.ap_clash_body),
             yes = stringResource(Res.string.ap_book_anyway), no = stringResource(Res.string.ap_other_time),
-            onYes = { viewModel.save(confirmed = true) }, onNo = viewModel::dismissClash,
+            onYes = { actions.save(confirmed = true) }, onNo = actions::dismissClash,
         )
     }
 }

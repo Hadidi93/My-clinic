@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -70,7 +72,7 @@ import androidx.compose.foundation.layout.heightIn
  * Doctor profile. In [setupMode] it is the first screen after sign-up
  * ("complete your profile"); otherwise it is opened from the home screen.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ProfileScreen(
     setupMode: Boolean,
@@ -79,6 +81,7 @@ fun ProfileScreen(
     onChangePassword: (() -> Unit)? = null,
     onDeleteProfile: (() -> Unit)? = null,
     onPrescriptionSetup: (() -> Unit)? = null,
+    onSecretaries: (() -> Unit)? = null,
     viewModel: ProfileViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -143,7 +146,7 @@ fun ProfileScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 if (setupMode) Text(stringResource(Res.string.profile_setup_body), style = MaterialTheme.typography.bodyLarge)
-                VerificationStatusCard(state.verificationStatus, state.verificationNote)
+                if (!state.isSecretary) VerificationStatusCard(state.verificationStatus, state.verificationNote)
 
                 // Photo
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -158,23 +161,33 @@ fun ProfileScreen(
 
                 fun err(field: ProfileField) = state.showErrors && field in state.invalidFields
 
-                // Doctor or lab/radiology staff
+                // Doctor, lab/radiology staff or secretary
                 Text(stringResource(Res.string.account_type), style = MaterialTheme.typography.titleMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AccountType.entries.forEach { type ->
                         FilterChip(
                             selected = state.accountType == type,
                             onClick = { viewModel.onAccountTypeChange(type) },
-                            label = { Text(stringResource(if (type == AccountType.STAFF) Res.string.account_staff else Res.string.account_doctor)) },
+                            label = {
+                                Text(stringResource(when (type) {
+                                    AccountType.DOCTOR -> Res.string.account_doctor
+                                    AccountType.STAFF -> Res.string.account_staff
+                                    AccountType.SECRETARY -> Res.string.account_secretary
+                                }))
+                            },
                             modifier = Modifier.heightIn(min = 48.dp),
                         )
                     }
                 }
                 Text(
-                    stringResource(if (state.isStaff) Res.string.account_staff_help else Res.string.account_doctor_help),
+                    stringResource(when (state.accountType) {
+                        AccountType.DOCTOR -> Res.string.account_doctor_help
+                        AccountType.STAFF -> Res.string.account_staff_help
+                        AccountType.SECRETARY -> Res.string.account_secretary_help
+                    }),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (!setupMode && state.accountType != state.savedAccountType) {
+                if (!setupMode && state.accountType != state.savedAccountType && !state.isSecretary) {
                     MessageCard(title = stringResource(Res.string.account_type_change_warning))
                 }
 
@@ -184,13 +197,13 @@ fun ProfileScreen(
                     capitalization = KeyboardCapitalization.Words,
                     error = if (err(ProfileField.FULL_NAME)) ProfileField.FULL_NAME.errorMessage() else null,
                 )
-                AppTextField(
+                if (!state.isSecretary) AppTextField(
                     value = state.specialty, onValueChange = viewModel::onSpecialtyChange,
                     label = stringResource(if (state.isStaff) Res.string.job_title else Res.string.specialty),
                     capitalization = KeyboardCapitalization.Words,
                     error = if (err(ProfileField.SPECIALTY)) ProfileField.SPECIALTY.errorMessage() else null,
                 )
-                if (!state.isStaff) {
+                if (state.accountType == AccountType.DOCTOR) {
                     SpecialtySuggestions(state.specialty, viewModel::onSpecialtyChange)
                     GradeDropdown(state.grade, viewModel::onGradeChange)
                     if (state.gradePending || (state.grade != null && state.grade != state.approvedGrade && state.verificationStatus == com.myclinic.domain.model.VerificationStatus.VERIFIED)) {
@@ -201,13 +214,13 @@ fun ProfileScreen(
                         )
                     }
                 }
-                AppTextField(
+                if (!state.isSecretary) AppTextField(
                     value = state.hospital, onValueChange = viewModel::onHospitalChange,
                     label = stringResource(Res.string.hospital),
                     capitalization = KeyboardCapitalization.Words,
                     error = if (err(ProfileField.HOSPITAL)) ProfileField.HOSPITAL.errorMessage() else null,
                 )
-                AppTextField(
+                if (!state.isSecretary) AppTextField(
                     value = state.licenseNumber, onValueChange = viewModel::onLicenseChange,
                     label = stringResource(if (state.isStaff) Res.string.staff_id else Res.string.license_number),
                     capitalization = KeyboardCapitalization.Characters,
@@ -236,23 +249,25 @@ fun ProfileScreen(
                 }
 
                 // Licence document
-                Text(stringResource(Res.string.license_document), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(if (state.isStaff) Res.string.staff_document_help else Res.string.license_document_help),
-                    style = MaterialTheme.typography.bodyMedium)
-                if (state.hasLicenseDocument) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Text(stringResource(Res.string.license_document_uploaded))
+                if (!state.isSecretary) {
+                    Text(stringResource(Res.string.license_document), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(if (state.isStaff) Res.string.staff_document_help else Res.string.license_document_help),
+                        style = MaterialTheme.typography.bodyMedium)
+                    if (state.hasLicenseDocument) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(Res.string.license_document_uploaded))
+                        }
                     }
+                    SecondaryButton(
+                        text = stringResource(
+                            if (state.hasLicenseDocument) Res.string.replace_license_document else Res.string.upload_license_document,
+                        ),
+                        onClick = { pickLicense() },
+                        enabled = !state.uploadingLicense,
+                    )
+                    if (state.uploadingLicense) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
                 }
-                SecondaryButton(
-                    text = stringResource(
-                        if (state.hasLicenseDocument) Res.string.replace_license_document else Res.string.upload_license_document,
-                    ),
-                    onClick = { pickLicense() },
-                    enabled = !state.uploadingLicense,
-                )
-                if (state.uploadingLicense) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
 
                 Text(stringResource(Res.string.language), style = MaterialTheme.typography.titleMedium)
                 LanguageSwitch(
@@ -270,6 +285,10 @@ fun ProfileScreen(
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
                     Text(stringResource(Res.string.rx_title), style = MaterialTheme.typography.titleMedium)
                     SecondaryButton(stringResource(Res.string.rx_setup_title), onClick = onPrescriptionSetup)
+                }
+                if (onSecretaries != null) {
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    SecondaryButton(stringResource(Res.string.sec_mine), onClick = onSecretaries)
                 }
                 if (onChangePassword != null && onDeleteProfile != null) {
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))

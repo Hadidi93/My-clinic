@@ -502,4 +502,6 @@
         <item quantity="one">%1$d patient will be exported</item>
         <item quantity="other">%1$d patients will be exported</item>
     </plurals>
+    <string name="push_secretary_request">A secretary asks to work with you</string>
+    <string name="push_secretary_response">A doctor answered your request</string>
 </resources>

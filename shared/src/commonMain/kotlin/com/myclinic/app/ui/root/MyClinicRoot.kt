@@ -11,6 +11,7 @@ import com.myclinic.app.ui.components.FullScreenError
 import com.myclinic.app.ui.components.FullScreenLoading
 import com.myclinic.app.ui.navigation.AuthNavHost
 import com.myclinic.app.ui.navigation.MainNavHost
+import com.myclinic.app.ui.navigation.SecretaryNavHost
 import com.myclinic.app.ui.navigation.StaffNavHost
 import com.myclinic.app.ui.profile.ProfileScreen
 import com.myclinic.app.ui.lock.LockScreen
@@ -40,6 +41,8 @@ fun MyClinicRoot(viewModel: RootViewModel = koinViewModel()) {
                 is RootState.NeedsProfile -> ProfileScreen(setupMode = true, onBack = null, onSignOut = viewModel::signOut)
                 is RootState.Ready -> if (s.doctor.isStaff) {
                     StaffNavHost(staff = s.doctor, onSignOut = viewModel::signOut, openRequest, viewModel::onOpenHandled)
+                } else if (s.doctor.isSecretary) {
+                    SecretaryNavHost(secretary = s.doctor, onSignOut = viewModel::signOut, openRequest, viewModel::onOpenHandled)
                 } else {
                     MainNavHost(doctor = s.doctor, onSignOut = viewModel::signOut, openRequest, viewModel::onOpenHandled)
                 }

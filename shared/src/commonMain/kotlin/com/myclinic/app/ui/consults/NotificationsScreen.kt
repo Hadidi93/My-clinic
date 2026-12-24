@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Biotech
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -112,6 +113,7 @@ fun NotificationsScreen(
                             NotificationKind.isConsult(n.kind) -> Icons.Filled.Forum
                             NotificationKind.isReferral(n.kind) -> Icons.Filled.SwapHoriz
                             n.kind == NotificationKind.ACCOUNT_REVIEW -> Icons.Filled.AdminPanelSettings
+                            n.kind == NotificationKind.SECRETARY_REQUEST -> Icons.Filled.CalendarMonth
                             else -> Icons.Filled.Biotech
                         },
                         contentDescription = null,
@@ -139,6 +141,8 @@ fun notificationText(kind: String): String = stringResource(
         NotificationKind.REFERRAL_REQUEST -> Res.string.push_referral_request
         NotificationKind.REFERRAL_RESPONSE -> Res.string.push_referral_response
         NotificationKind.ACCOUNT_REVIEW -> Res.string.push_account_review
+        NotificationKind.SECRETARY_REQUEST -> Res.string.push_secretary_request
+        NotificationKind.SECRETARY_RESPONSE -> Res.string.push_secretary_response
         else -> Res.string.push_lab_request
     },
 )

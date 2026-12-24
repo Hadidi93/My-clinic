@@ -28,6 +28,7 @@ from (values
     (14, '20261223001400_admin_review_notifications.sql', to_regprocedure('public.doctors_notify_admins()') is not null),
     (15, '20261224001500_delete_my_account.sql',       to_regprocedure('public.delete_my_account()') is not null),
     (16, '20261225001600_prescriptions.sql',           to_regclass('public.prescription_setup') is not null),
-    (17, '20261226001700_appointments.sql',            to_regclass('public.appointments') is not null)
+    (17, '20261226001700_appointments.sql',            to_regclass('public.appointments') is not null),
+    (18, '20261227001800_secretaries.sql',             to_regclass('public.secretary_links') is not null)
 ) as m (n, file, installed)
 order by m.n;

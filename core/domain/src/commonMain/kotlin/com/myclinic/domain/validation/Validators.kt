@@ -1,5 +1,7 @@
 package com.myclinic.domain.validation
 
+import com.myclinic.domain.model.AccountType
+
 /**
  * Converts Arabic-Indic (٠١٢…) and Eastern Arabic/Persian (۰۱۲…) digits to
  * 0-9, so a phone or licence number typed on an Arabic keyboard is stored
@@ -64,14 +66,17 @@ object ProfileValidator {
 
     fun cleanLicense(license: String): String = license.normalizeDigits().trim()
 
-    /** Returns the fields that are invalid; an empty set means the profile is complete. */
-    fun validate(input: ProfileInput): Set<ProfileField> {
+    /**
+     * Returns the fields that are invalid; an empty set means the profile is complete.
+     * A secretary only needs a name and phone: no admin checks a licence.
+     */
+    fun validate(input: ProfileInput, accountType: AccountType = AccountType.DOCTOR): Set<ProfileField> {
         val invalid = mutableSetOf<ProfileField>()
         if (input.fullName.trim().length !in 3..120) invalid += ProfileField.FULL_NAME
         if (input.specialty.trim().length !in 2..80) invalid += ProfileField.SPECIALTY
         if (input.hospital.trim().length !in 2..120) invalid += ProfileField.HOSPITAL
         if (!licensePattern.matches(cleanLicense(input.licenseNumber))) invalid += ProfileField.LICENSE_NUMBER
         if (!phonePattern.matches(cleanPhone(input.phone))) invalid += ProfileField.PHONE
-        return invalid
+        return if (accountType == AccountType.SECRETARY) invalid intersect setOf(ProfileField.FULL_NAME, ProfileField.PHONE) else invalid
     }
 }

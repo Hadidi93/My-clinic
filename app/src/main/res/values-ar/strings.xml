@@ -534,4 +534,6 @@
         <item quantity="many">سيتم تصدير %1$d مريضًا</item>
         <item quantity="other">سيتم تصدير %1$d مريض</item>
     </plurals>
+    <string name="push_secretary_request">يوجد طلب سكرتارية للعمل معك</string>
+    <string name="push_secretary_response">رد أحد الأطباء على طلبك</string>
 </resources>

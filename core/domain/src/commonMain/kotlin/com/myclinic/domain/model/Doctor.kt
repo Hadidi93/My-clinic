@@ -75,10 +75,11 @@ object Specialties {
     )
 }
 
-/** Doctors manage patients; staff work in a lab/radiology department's inbox. Mirrors doctors.account_type. */
+/** Doctors manage patients; staff work in a lab/radiology department's inbox; secretaries book for doctors who accepted them. Mirrors doctors.account_type. */
 enum class AccountType(val dbValue: String) {
     DOCTOR("doctor"),
-    STAFF("staff");
+    STAFF("staff"),
+    SECRETARY("secretary");
 
     companion object {
         fun fromDb(value: String?): AccountType = entries.firstOrNull { it.dbValue == value } ?: DOCTOR
@@ -121,6 +122,7 @@ data class Doctor(
     val onlyGradeChangePending: Boolean get() = isVerified && requestedGrade != null
 
     val isStaff: Boolean get() = accountType == AccountType.STAFF
+    val isSecretary: Boolean get() = accountType == AccountType.SECRETARY
 
     val isVerified: Boolean get() = verificationStatus == VerificationStatus.VERIFIED
 
@@ -137,5 +139,6 @@ data class Doctor(
                 licenseNumber = licenseNumber.orEmpty(),
                 phone = phone.orEmpty(),
             ),
+            accountType,
         ).isEmpty() && (!isStaff || facilityId != null)
 }

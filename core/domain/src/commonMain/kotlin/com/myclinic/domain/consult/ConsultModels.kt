@@ -116,7 +116,12 @@ object NotificationKind {
     /** Admins only: an account or a grade change waits for approval. */
     const val ACCOUNT_REVIEW = "account_review"
 
-    val ALL = listOf(CONSULT_REQUEST, CONSULT_MESSAGE, REFERRAL_REQUEST, REFERRAL_RESPONSE, LAB_REQUEST, ACCOUNT_REVIEW)
+    /** Doctors: a secretary asks to work for them. Secretaries: a doctor answered. */
+    const val SECRETARY_REQUEST = "secretary_request"
+    const val SECRETARY_RESPONSE = "secretary_response"
+
+    val ALL = listOf(CONSULT_REQUEST, CONSULT_MESSAGE, REFERRAL_REQUEST, REFERRAL_RESPONSE, LAB_REQUEST, ACCOUNT_REVIEW,
+        SECRETARY_REQUEST, SECRETARY_RESPONSE)
 
     fun isConsult(kind: String) = kind == CONSULT_REQUEST || kind == CONSULT_MESSAGE
     fun isReferral(kind: String) = kind == REFERRAL_REQUEST || kind == REFERRAL_RESPONSE
