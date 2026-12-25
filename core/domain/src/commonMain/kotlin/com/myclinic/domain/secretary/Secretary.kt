@@ -3,6 +3,7 @@ package com.myclinic.domain.secretary
 import com.myclinic.domain.appointment.Appointment
 import com.myclinic.domain.appointment.AppointmentStatus
 import com.myclinic.domain.appointment.DiaryItem
+import com.myclinic.domain.appointment.ReminderWording
 import com.myclinic.domain.appointment.VisitType
 import com.myclinic.domain.consult.DoctorCard
 import com.myclinic.domain.record.Patient
@@ -15,6 +16,7 @@ data class SecretaryLink(
     val status: String,
     val doctor: DoctorCard,
     val appointmentMinutes: Int = 20,
+    val reminder: ReminderWording = ReminderWording(),
     /** False while the doctor's own account isn't approved: the diary is closed then. */
     val doctorActive: Boolean = true,
     val secretaryName: String = "",
@@ -57,10 +59,11 @@ data class SecretaryVisit(
     val durationMinutes: Int,
     val visitType: String = VisitType.NEW,
     val status: String = AppointmentStatus.BOOKED,
+    val remindedAt: String? = null,
     val patient: SecretaryPatient,
 ) {
     fun toDiaryItem() = DiaryItem(
-        Appointment(id, patientId, doctorId, startsAt, durationMinutes, visitType, status),
+        Appointment(id, patientId, doctorId, startsAt, durationMinutes, visitType, status, remindedAt),
         patient.toPatient(doctorId),
     )
 }

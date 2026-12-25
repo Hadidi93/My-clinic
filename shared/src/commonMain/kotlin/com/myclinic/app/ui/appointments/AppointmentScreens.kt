@@ -74,6 +74,7 @@ fun DiaryScreen(
     onBook: (day: LocalDate) -> Unit,
     onChange: (Appointment) -> Unit,
     onOpenPatient: (String) -> Unit,
+    onRemind: (day: LocalDate?, appointmentId: String?) -> Unit,
     viewModel: DiaryViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -92,6 +93,7 @@ fun DiaryScreen(
         },
     ) {
         DayPicker(state.day, viewModel::onDay, viewModel::move)
+        SecondaryButton(stringResource(Res.string.rem_tomorrow), { onRemind(null, null) })
         if (state.loading) {
             FullScreenLoading()
             return@RxScaffold
@@ -105,6 +107,7 @@ fun DiaryScreen(
                 onStatus = { viewModel.setStatus(item, it) },
                 onChange = { onChange(item.appointment) },
             ) {
+                RemindButton(item) { onRemind(state.day, item.appointment.id) }
                 TextButton(onClick = { onOpenPatient(item.patient.id) }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(Res.string.ap_open_patient))
                 }
@@ -119,6 +122,13 @@ fun DiaryScreen(
             ) { viewModel.setUsualLength(it.toInt()) }
         }
     }
+}
+
+/** Only for visits that can still be reminded. */
+@Composable
+internal fun RemindButton(item: DiaryItem, onClick: () -> Unit) {
+    if (Diary.toRemind(listOf(item), Dates.now()).isEmpty()) return
+    TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.rem_send)) }
 }
 
 /** The day being shown, with arrows to the days around it. */
@@ -159,6 +169,7 @@ internal fun VisitCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (a.takesTime) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
             )
+            if (a.remindedAt != null) HelpText(stringResource(Res.string.rem_done))
             if (open) {
                 details()
                 ChoiceChips(chips(AppointmentStatus.LABELS), a.status, onStatus)

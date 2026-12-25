@@ -46,6 +46,7 @@ import com.myclinic.app.ui.patients.PatientDetailViewModel
 import com.myclinic.app.ui.patients.PatientListViewModel
 import com.myclinic.app.ui.appointments.BookAppointmentViewModel
 import com.myclinic.app.ui.appointments.DiaryViewModel
+import com.myclinic.app.ui.appointments.RemindersViewModel
 import com.myclinic.app.ui.prescriptions.PrescriptionEditorViewModel
 import com.myclinic.app.ui.prescriptions.PrescriptionSetupViewModel
 import com.myclinic.app.ui.prescriptions.PrescriptionViewModel
@@ -134,6 +135,7 @@ val viewModelModule = module {
     viewModelOf(::PatientDetailViewModel)
     viewModelOf(::EntryFormViewModel)
     viewModelOf(::DiaryViewModel)
+    viewModelOf(::RemindersViewModel)
     viewModelOf(::BookAppointmentViewModel)
     viewModelOf(::PrescriptionEditorViewModel)
     viewModelOf(::PrescriptionViewModel)

@@ -1,5 +1,6 @@
 package com.myclinic.app.data.doctor
 
+import com.myclinic.domain.appointment.ReminderWording
 import com.myclinic.domain.model.AccountType
 import com.myclinic.domain.model.Doctor
 import com.myclinic.domain.model.VerificationStatus
@@ -34,6 +35,10 @@ interface DoctorRepository {
     ): Result<Doctor>
     /** My usual appointment length. */
     suspend fun setAppointmentMinutes(minutes: Int): Result<Doctor>
+    /** My wording of the WhatsApp reminder. */
+    suspend fun setReminder(wording: ReminderWording): Result<Doctor>
+    /** Whether a secretary's bookings send me a notification. */
+    suspend fun setBookingAlerts(on: Boolean): Result<Doctor>
     suspend fun uploadMyPhoto(jpegBytes: ByteArray): Result<Doctor>
     suspend fun uploadMyLicenseDocument(jpegBytes: ByteArray): Result<Doctor>
 

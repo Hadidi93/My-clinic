@@ -1,5 +1,6 @@
 package com.myclinic.domain.model
 
+import com.myclinic.domain.appointment.ReminderWording
 import com.myclinic.domain.forms.Localized
 import com.myclinic.domain.validation.ProfileInput
 import com.myclinic.domain.validation.ProfileValidator
@@ -113,10 +114,14 @@ data class Doctor(
     val requestedGrade: String? = null,
     /** This doctor's usual appointment length. */
     val appointmentMinutes: Int = 20,
+    /** This doctor's own wording of the WhatsApp reminder. */
+    val reminder: ReminderWording = ReminderWording(),
+    /** Tell me when a secretary books, moves or cancels a visit. */
+    val bookingAlerts: Boolean = true,
 ) {
     /** The name without a "Dr" the user may have typed, so a greeting never says "Dr. Dr.". */
     val nameWithoutTitle: String
-        get() = fullName.trim().replace(Regex("^(dr\\.?|doctor|د\\.|دكتور|الدكتور)\\s+", RegexOption.IGNORE_CASE), "").trim()
+        get() = nameWithoutTitle(fullName)
 
     /** Approved and only waiting for a grade change to be reviewed. */
     val onlyGradeChangePending: Boolean get() = isVerified && requestedGrade != null
@@ -142,3 +147,8 @@ data class Doctor(
             accountType,
         ).isEmpty() && (!isStaff || facilityId != null)
 }
+
+private val TITLE = Regex("^(dr\\.?|doctor|د\\.|دكتور|الدكتور)\\s+", RegexOption.IGNORE_CASE)
+
+/** "Dr. Ahmed" -> "Ahmed", so a text that adds the title never says it twice. */
+fun nameWithoutTitle(fullName: String): String = fullName.trim().replace(TITLE, "").trim()

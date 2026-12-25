@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.myclinic.app.data.DataError
 import com.myclinic.app.data.doctor.DoctorRepository
+import com.myclinic.app.data.notifications.NotificationRepository
 import com.myclinic.app.data.records.PatientRepository
 import com.myclinic.app.data.toDataError
 import com.myclinic.app.ui.navigation.BookAppointmentRoute
@@ -12,6 +13,7 @@ import com.myclinic.domain.appointment.AppointmentStatus
 import com.myclinic.domain.appointment.Diary
 import com.myclinic.domain.appointment.DiaryItem
 import com.myclinic.domain.appointment.VisitType
+import com.myclinic.domain.consult.NotificationKind
 import com.myclinic.domain.record.Dates
 import com.myclinic.domain.record.Patient
 import com.myclinic.domain.record.PatientSearch
@@ -29,6 +31,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -44,6 +47,7 @@ data class DiaryState(
 class DiaryViewModel(
     private val patients: PatientRepository,
     private val doctors: DoctorRepository,
+    private val notifications: NotificationRepository,
 ) : ViewModel() {
     private val day = MutableStateFlow(Dates.today())
     private val error = MutableStateFlow<DataError?>(null)
@@ -52,8 +56,22 @@ class DiaryViewModel(
         DiaryState(false, d, Diary.onDay(Diary.all(records, me?.id), d), me?.appointmentMinutes ?: 20, e)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DiaryState())
 
-    /** Bookings made by a secretary come from the server. */
-    fun refresh() = patients.startSync()
+    init {
+        viewModelScope.launch {
+            notifications.pushReceived.collect { if (it == NotificationKind.APPOINTMENTS_CHANGED) refresh() }
+        }
+    }
+
+    /** Bookings made by a secretary come from the server; seeing the diary answers the alert about them. */
+    fun refresh() {
+        patients.startSync()
+        viewModelScope.launch {
+            notifications.refresh()
+            notifications.markRead(
+                notifications.notifications.value.filter { it.kind == NotificationKind.APPOINTMENTS_CHANGED }.map { it.id },
+            )
+        }
+    }
 
     fun onDay(value: LocalDate) { day.value = value }
     fun move(days: Int) = day.update { it.plus(days, DateTimeUnit.DAY) }
@@ -200,6 +218,8 @@ class BookAppointmentViewModel(
                             // A cancelled or missed visit given a new time is booked again.
                             val old = diary.firstOrNull { it.appointment.id == appointmentId }?.appointment
                             if (old != null && !old.takesTime && old.start != start) put("status", AppointmentStatus.BOOKED)
+                            // The old reminder gave the old time (the server clears it too).
+                            if (old?.remindedAt != null && old.start != start) put("reminded_at", JsonNull)
                         }
                     },
                 )

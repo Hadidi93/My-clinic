@@ -22,7 +22,7 @@ import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
 
-private class FakeSecretaryRepository : SecretaryRepository {
+internal class FakeSecretaryRepository : SecretaryRepository {
     var offline = false
     val visits = mutableListOf<DiaryItem>()
     val patients = mutableListOf<Patient>()
@@ -56,6 +56,8 @@ private class FakeSecretaryRepository : SecretaryRepository {
         patients[i].copy(fullName = fullName, phone = phone).also { patients[i] = it }
     }
     override suspend fun book(doctorId: String, appointmentId: String, patientId: String, time: VisitTime) = reply { booked += appointmentId to time; Unit }
+    val reminded = mutableListOf<String>()
+    override suspend fun markReminded(doctorId: String, appointmentId: String) = reply { reminded += appointmentId; Unit }
     override suspend fun change(doctorId: String, appointmentId: String, time: VisitTime?, status: String?) = reply { changes += time to status; Unit }
 }
 

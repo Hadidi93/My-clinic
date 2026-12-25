@@ -111,6 +111,7 @@ class PushManager(
                 NotificationKind.REFERRAL_REQUEST -> R.string.push_referral_request
                 NotificationKind.REFERRAL_RESPONSE -> R.string.push_referral_response
                 NotificationKind.ACCOUNT_REVIEW -> R.string.push_account_review
+                NotificationKind.APPOINTMENTS_CHANGED -> R.string.push_appointments_changed
                 NotificationKind.SECRETARY_REQUEST -> R.string.push_secretary_request
                 NotificationKind.SECRETARY_RESPONSE -> R.string.push_secretary_response
                 else -> R.string.push_lab_request

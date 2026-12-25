@@ -10,6 +10,7 @@ import com.myclinic.app.data.auth.LinkMessage
 import com.myclinic.app.ui.admin.AdminApprovalsScreen
 import com.myclinic.app.ui.appointments.BookAppointmentScreen
 import com.myclinic.app.ui.appointments.DiaryScreen
+import com.myclinic.app.ui.appointments.RemindersScreen
 import com.myclinic.app.ui.auth.CheckEmailScreen
 import com.myclinic.app.ui.auth.ForgotPasswordScreen
 import com.myclinic.app.ui.auth.LoginScreen
@@ -98,6 +99,7 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
             NotificationKind.isReferral(openRequest) -> nav.navigate(ReferralsRoute) { launchSingleTop = true }
             openRequest == NotificationKind.ACCOUNT_REVIEW && doctor.isAdmin ->
                 nav.navigate(AdminApprovalsRoute) { launchSingleTop = true }
+            openRequest == NotificationKind.APPOINTMENTS_CHANGED -> nav.navigate(DiaryRoute) { launchSingleTop = true }
             openRequest == NotificationKind.SECRETARY_REQUEST -> nav.navigate(SecretariesRoute) { launchSingleTop = true }
             else -> nav.navigate(NotificationsRoute) { launchSingleTop = true }
         }
@@ -154,6 +156,7 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                         NotificationKind.isConsult(n.kind) && consultId != null -> nav.navigate(ConsultRoute(consultId))
                         NotificationKind.isReferral(n.kind) -> nav.navigate(ReferralsRoute)
                         n.kind == NotificationKind.ACCOUNT_REVIEW && doctor.isAdmin -> nav.navigate(AdminApprovalsRoute)
+                        n.kind == NotificationKind.APPOINTMENTS_CHANGED -> nav.navigate(DiaryRoute)
                         n.kind == NotificationKind.SECRETARY_REQUEST -> nav.navigate(SecretariesRoute)
                         else -> Unit
                     }
@@ -200,8 +203,10 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                 onBook = { day -> nav.navigate(BookAppointmentRoute(day = day.toString())) },
                 onChange = { nav.navigate(BookAppointmentRoute(it.patientId, it.id)) },
                 onOpenPatient = { nav.navigate(PatientDetailRoute(it)) },
+                onRemind = { day, id -> nav.navigate(RemindersRoute(day = day?.toString(), appointmentId = id)) },
             )
         }
+        composable<RemindersRoute> { RemindersScreen(onBack = { nav.popBackStack() }) }
         composable<BookAppointmentRoute> {
             BookAppointmentScreen(onClose = { nav.popBackStack() }, onAddPatient = { nav.navigate(PatientListRoute(quickAdd = true)) })
         }
@@ -320,8 +325,10 @@ fun SecretaryNavHost(secretary: Doctor, onSignOut: () -> Unit, openRequest: Stri
                 onBack = { nav.popBackStack() },
                 onBook = { day -> nav.navigate(SecretaryBookRoute(doctorId, day.toString())) },
                 onChange = { day, appointmentId -> nav.navigate(SecretaryBookRoute(doctorId, day.toString(), appointmentId)) },
+                onRemind = { day, id -> nav.navigate(RemindersRoute(doctorId, day?.toString(), id)) },
             )
         }
+        composable<RemindersRoute> { RemindersScreen(onBack = { nav.popBackStack() }) }
         composable<SecretaryBookRoute> { SecretaryBookScreen(onClose = { nav.popBackStack() }) }
         composable<ProfileRoute> {
             ProfileScreen(

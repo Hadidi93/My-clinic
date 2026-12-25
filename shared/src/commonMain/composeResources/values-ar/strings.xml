@@ -760,4 +760,24 @@
     <string name="sec_age_wrong">اكتب سنًا من 0 إلى 130</string>
     <string name="sec_phone_wrong">راجع رقم الهاتف</string>
     <string name="sec_file_number">رقم الملف</string>
+    <string name="push_appointments_changed">تغيرت مواعيدك</string>
+    <string name="sec_alerts">أخبرني بالتغييرات</string>
+    <string name="sec_alerts_help">إشعار عندما تحجز السكرتارية موعدًا أو تغيره أو تلغيه</string>
+    <string name="rem_title">التذكير بالمواعيد</string>
+    <string name="rem_tomorrow">تذكير مواعيد الغد</string>
+    <string name="rem_send">إرسال تذكير</string>
+    <string name="rem_message">الرسالة</string>
+    <string name="rem_help">يفتح واتساب والرسالة جاهزة. راجعها ثم اضغط إرسال. كل مريض تصله رسالة بموعده.</string>
+    <string name="rem_open">فتح واتساب</string>
+    <string name="rem_again">فتح مرة أخرى</string>
+    <string name="rem_done">تم فتح التذكير في واتساب</string>
+    <string name="rem_no_number">لا يوجد رقم موبايل يصلح لواتساب</string>
+    <string name="rem_no_whatsapp">واتساب غير مثبت على هذا الهاتف.</string>
+    <string name="rem_none">لا يوجد من يحتاج إلى تذكير في هذا اليوم.</string>
+    <string name="rem_not_now">لا يمكن التذكير بهذا الموعد الآن.</string>
+    <string name="rem_edit">تغيير نص الرسالة</string>
+    <string name="rem_wording">نص الرسالة</string>
+    <string name="rem_wording_help">اترك {date} و {time} كما هما: يكتب التطبيق التاريخ والوقت مكانهما. الحد الأقصى 600 حرف.</string>
+    <string name="rem_private">لا تكتب التشخيص أو التخصص أو سبب الزيارة: قد يرى غير المريض هاتفه.</string>
+    <string name="rem_standard">استخدام النص الأساسي</string>
 </resources>

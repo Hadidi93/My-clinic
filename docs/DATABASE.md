@@ -329,6 +329,12 @@ Consult screen.
      book or change appointments. All of it is in the activity log.
    - An account that has ever had patients, or an administrator, can't become
      a secretary.
+14. **Reminders and booking alerts** (migration 19).
+   - `appointments.reminded_at` is when the WhatsApp message was opened; a new
+     time clears it. Nothing is sent from the server.
+   - A secretary's booking, move or cancellation notifies the doctor without
+     names, at most once per 15 minutes while unread; `doctors.booking_alerts`
+     switches it off.
 
 The same rules exist in Kotlin (`core/domain/.../permissions/`) so the app can
 hide buttons the server would refuse. **The server is the one that enforces

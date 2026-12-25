@@ -720,4 +720,24 @@
     <string name="sec_age_wrong">Enter an age from 0 to 130</string>
     <string name="sec_phone_wrong">Check the phone number</string>
     <string name="sec_file_number">File number</string>
+    <string name="push_appointments_changed">Your appointments have changed</string>
+    <string name="sec_alerts">Tell me about changes</string>
+    <string name="sec_alerts_help">A notification when a secretary books, moves or cancels an appointment</string>
+    <string name="rem_title">Reminders</string>
+    <string name="rem_tomorrow">Tomorrow's reminders</string>
+    <string name="rem_send">Send reminder</string>
+    <string name="rem_message">The message</string>
+    <string name="rem_help">WhatsApp opens with the message ready. Check it there and press send. Each patient gets their own time.</string>
+    <string name="rem_open">Open WhatsApp</string>
+    <string name="rem_again">Open again</string>
+    <string name="rem_done">Reminder opened in WhatsApp</string>
+    <string name="rem_no_number">No mobile number that works with WhatsApp</string>
+    <string name="rem_no_whatsapp">WhatsApp isn't installed on this phone.</string>
+    <string name="rem_none">Nobody to remind on this day.</string>
+    <string name="rem_not_now">This appointment can no longer be reminded.</string>
+    <string name="rem_edit">Change the wording</string>
+    <string name="rem_wording">Your wording</string>
+    <string name="rem_wording_help">Keep {date} and {time}: the app fills them in. At most 600 letters.</string>
+    <string name="rem_private">Don't write a diagnosis, specialty or reason for the visit: others may see the patient's phone.</string>
+    <string name="rem_standard">Use the standard wording</string>
 </resources>

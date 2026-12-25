@@ -1,5 +1,6 @@
 package com.myclinic.app.data.doctor
 
+import com.myclinic.domain.appointment.ReminderWording
 import com.myclinic.domain.model.AccountType
 import com.myclinic.domain.model.Doctor
 import com.myclinic.domain.model.VerificationStatus
@@ -63,8 +64,12 @@ class SupabaseDoctorRepository(
             .mapCatching { refreshMyProfile().getOrThrow() }
     }
 
-    override suspend fun setAppointmentMinutes(minutes: Int): Result<Doctor> =
-        call { supabase.from(TABLE).update(DoctorAppointmentUpdate(minutes)) { filter { eq("id", currentUserId()) } } }
+    override suspend fun setAppointmentMinutes(minutes: Int) = updateMine(DoctorAppointmentUpdate(minutes))
+    override suspend fun setReminder(wording: ReminderWording) = updateMine(DoctorReminderUpdate(wording))
+    override suspend fun setBookingAlerts(on: Boolean) = updateMine(DoctorAlertsUpdate(on))
+
+    private suspend inline fun <reified T : Any> updateMine(change: T): Result<Doctor> =
+        call { supabase.from(TABLE).update(change) { filter { eq("id", currentUserId()) } } }
             .mapCatching { refreshMyProfile().getOrThrow() }
 
     override suspend fun uploadMyPhoto(jpegBytes: ByteArray): Result<Doctor> {

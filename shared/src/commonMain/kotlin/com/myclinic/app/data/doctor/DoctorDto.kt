@@ -1,5 +1,6 @@
 package com.myclinic.app.data.doctor
 
+import com.myclinic.domain.appointment.ReminderWording
 import com.myclinic.domain.model.AccountType
 import com.myclinic.domain.model.AppRole
 import com.myclinic.domain.model.Doctor
@@ -28,6 +29,8 @@ data class DoctorDto(
     val grade: String? = null,
     @SerialName("requested_grade") val requestedGrade: String? = null,
     @SerialName("appointment_minutes") val appointmentMinutes: Int = 20,
+    val reminder: ReminderWording = ReminderWording(),
+    @SerialName("booking_alerts") val bookingAlerts: Boolean = true,
 ) {
     fun toDomain() = Doctor(
         id = id,
@@ -48,6 +51,8 @@ data class DoctorDto(
         grade = grade,
         requestedGrade = requestedGrade,
         appointmentMinutes = appointmentMinutes,
+        reminder = reminder,
+        bookingAlerts = bookingAlerts,
     )
 }
 
@@ -71,6 +76,12 @@ data class DoctorProfileUpdate(
 
 @Serializable
 data class DoctorAppointmentUpdate(@SerialName("appointment_minutes") val appointmentMinutes: Int)
+
+@Serializable
+data class DoctorReminderUpdate(val reminder: ReminderWording)
+
+@Serializable
+data class DoctorAlertsUpdate(@SerialName("booking_alerts") val bookingAlerts: Boolean)
 
 @Serializable
 data class DoctorPhotoUpdate(@SerialName("photo_path") val photoPath: String)

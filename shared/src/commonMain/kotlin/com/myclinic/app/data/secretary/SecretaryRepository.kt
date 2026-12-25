@@ -52,6 +52,8 @@ interface SecretaryRepository {
     suspend fun book(doctorId: String, appointmentId: String, patientId: String, time: VisitTime): Result<Unit>
     /** Moves a visit and/or changes its status; null = leave as it is. */
     suspend fun change(doctorId: String, appointmentId: String, time: VisitTime? = null, status: String? = null): Result<Unit>
+    /** The reminder was opened in WhatsApp. */
+    suspend fun markReminded(doctorId: String, appointmentId: String): Result<Unit>
 }
 
 class SupabaseSecretaryRepository(private val supabase: SupabaseClient) : SecretaryRepository {
@@ -127,6 +129,11 @@ class SupabaseSecretaryRepository(private val supabase: SupabaseClient) : Secret
             time?.let { putTime(it) }
             status?.let { put("p_status", it) }
         }
+
+    override suspend fun markReminded(doctorId: String, appointmentId: String) = action("secretary_mark_reminded") {
+        put("p_doctor_id", doctorId)
+        put("p_id", appointmentId)
+    }
 
     private fun JsonObjectBuilder.putTime(time: VisitTime) {
         put("p_starts_at", time.startsAt.toString())

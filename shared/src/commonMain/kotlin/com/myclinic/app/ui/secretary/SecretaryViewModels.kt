@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.myclinic.app.data.DataError
+import com.myclinic.app.data.doctor.DoctorRepository
 import com.myclinic.app.data.notifications.NotificationRepository
 import com.myclinic.app.data.secretary.NewSecretaryPatient
 import com.myclinic.app.data.secretary.SecretaryRepository
@@ -59,6 +60,8 @@ data class SecretariesState(
     val loading: Boolean = true,
     val links: List<SecretaryLink> = emptyList(),
     val busy: Boolean = false,
+    /** Doctors: a notification when a secretary books, moves or cancels. */
+    val bookingAlerts: Boolean = true,
     val error: DataError? = null,
 )
 
@@ -66,11 +69,15 @@ data class SecretariesState(
 class SecretariesViewModel(
     private val repository: SecretaryRepository,
     private val notifications: NotificationRepository,
+    private val doctors: DoctorRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(SecretariesState())
     val state: StateFlow<SecretariesState> = _state.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            doctors.myProfile.collect { me -> if (me != null) _state.update { it.copy(bookingAlerts = me.bookingAlerts) } }
+        }
         viewModelScope.launch {
             notifications.pushReceived.collect { if (it in KINDS) refresh() }
         }
@@ -93,6 +100,7 @@ class SecretariesViewModel(
     }
 
     fun respond(link: SecretaryLink, accept: Boolean) = act { repository.respond(link.id, accept) }
+    fun setBookingAlerts(on: Boolean) = act { doctors.setBookingAlerts(on).map { } }
     fun end(link: SecretaryLink) = act { repository.end(link.id) }
 
     private fun act(action: suspend () -> Result<Unit>) {

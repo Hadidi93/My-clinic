@@ -70,7 +70,8 @@ drop function if exists
     public.secretary_patient_json, public.search_text, public.secretary_find_doctors, public.secretary_request_doctor,
     public.respond_secretary, public.end_secretary, public.my_secretary_links, public.secretary_diary,
     public.secretary_find_patients, public.secretary_add_patient, public.secretary_update_patient,
-    public.secretary_book, public.secretary_change_appointment
+    public.secretary_book, public.secretary_change_appointment,
+    public.doctors_erase_reminder, public.appointments_notify, public.secretary_mark_reminded
     cascade;
 
 -- Types

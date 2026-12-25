@@ -504,4 +504,5 @@
     </plurals>
     <string name="push_secretary_request">A secretary asks to work with you</string>
     <string name="push_secretary_response">A doctor answered your request</string>
+    <string name="push_appointments_changed">Your appointments have changed</string>
 </resources>

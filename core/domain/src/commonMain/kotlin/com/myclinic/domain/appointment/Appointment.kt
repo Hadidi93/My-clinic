@@ -25,6 +25,8 @@ data class Appointment(
     val durationMinutes: Int = 20,
     val visitType: String = VisitType.NEW,
     val status: String = AppointmentStatus.BOOKED,
+    /** When its reminder was last opened in WhatsApp; forgotten when the time changes. */
+    val remindedAt: String? = null,
     override val createdBy: String? = null,
     override val createdAt: String? = null,
     override val updatedAt: String? = null,
@@ -78,6 +80,10 @@ object Diary {
         .filterNot { it.patient.isDeleted }
         .flatMap { r -> r.appointments.filter { it.doctorId == doctorId }.map { DiaryItem(it, r.patient) } }
         .sortedBy { Dates.sortKey(it.appointment.startsAt) }
+
+    /** Visits that can still be reminded: booked and not yet started. */
+    fun toRemind(items: List<DiaryItem>, now: Instant): List<DiaryItem> =
+        items.filter { i -> i.appointment.status == AppointmentStatus.BOOKED && i.appointment.start?.let { it > now } == true }
 
     fun onDay(items: List<DiaryItem>, day: LocalDate, zone: TimeZone = TimeZone.currentSystemDefault()): List<DiaryItem> =
         items.filter { it.appointment.start?.toLocalDateTime(zone)?.date == day }

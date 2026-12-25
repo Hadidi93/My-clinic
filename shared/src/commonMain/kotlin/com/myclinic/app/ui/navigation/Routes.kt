@@ -57,6 +57,11 @@ import kotlinx.serialization.Serializable
 /** De-identified spreadsheet of the doctor's own patients, for research or audit. */
 @Serializable object ResearchExportRoute
 
+/**
+ * WhatsApp reminders: for one visit ([appointmentId]) or a whole [day] (null = tomorrow).
+ * [doctorId]: for a secretary, whose diary it is; null = my own.
+ */
+@Serializable data class RemindersRoute(val doctorId: String? = null, val day: String? = null, val appointmentId: String? = null)
 /** The doctor's own secretaries and the requests waiting. */
 @Serializable object SecretariesRoute
 

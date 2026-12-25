@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.myclinic.app.ui.appointments.BookingForm
 import com.myclinic.app.ui.appointments.DayPicker
+import com.myclinic.app.ui.appointments.RemindButton
 import com.myclinic.app.ui.appointments.VisitCard
 import com.myclinic.app.ui.components.AppTextField
 import com.myclinic.app.ui.components.ErrorMessage
@@ -56,6 +57,7 @@ import com.myclinic.app.ui.prescriptions.ChoiceChips
 import com.myclinic.app.ui.prescriptions.HelpText
 import com.myclinic.app.ui.prescriptions.RxScaffold
 import com.myclinic.app.ui.prescriptions.SectionTitle
+import com.myclinic.app.ui.prescriptions.SwitchRow
 import com.myclinic.domain.model.Doctor
 import com.myclinic.domain.record.Patient
 import com.myclinic.shared.resources.*
@@ -79,6 +81,8 @@ fun SecretariesScreen(onBack: () -> Unit, viewModel: SecretariesViewModel = koin
             FullScreenLoading()
             return@RxScaffold
         }
+        SwitchRow(stringResource(Res.string.sec_alerts), state.bookingAlerts, viewModel::setBookingAlerts, enabled = !state.busy,
+            help = stringResource(Res.string.sec_alerts_help))
         if (state.links.isEmpty() && state.error == null) Text(stringResource(Res.string.sec_mine_none))
         state.links.sortedBy { it.accepted }.forEach { link ->
             Card(Modifier.fillMaxWidth()) {
@@ -201,6 +205,7 @@ fun SecretaryDiaryScreen(
     onBack: () -> Unit,
     onBook: (day: LocalDate) -> Unit,
     onChange: (day: LocalDate, appointmentId: String) -> Unit,
+    onRemind: (day: LocalDate?, appointmentId: String?) -> Unit,
     viewModel: SecretaryDiaryViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -218,6 +223,7 @@ fun SecretaryDiaryScreen(
         },
     ) {
         DayPicker(state.day, viewModel::onDay, viewModel::move)
+        SecondaryButton(stringResource(Res.string.rem_tomorrow), { onRemind(null, null) })
         ErrorMessage(state.error?.message())
         if (state.loading) {
             FullScreenLoading()
@@ -235,6 +241,7 @@ fun SecretaryDiaryScreen(
                     listOf(sexAgeLine(p.sex, p.ageYears, p.fileNumber), p.phone.orEmpty()).filter { it.isNotEmpty() }.forEach { Text(it) }
                 },
             ) {
+                RemindButton(item) { onRemind(state.day, item.appointment.id) }
                 if (viewModel.canCorrect(item.patient)) {
                     TextButton(onClick = { viewModel.startCorrection(item.patient) }, modifier = Modifier.heightIn(min = 48.dp)) {
                         Text(stringResource(Res.string.sec_correct))

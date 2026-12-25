@@ -70,6 +70,14 @@ class FakeDoctorRepository(var stored: Doctor? = null) : DoctorRepository {
         stored = stored!!.copy(appointmentMinutes = minutes)
         return refreshMyProfile()
     }
+    override suspend fun setReminder(wording: com.myclinic.domain.appointment.ReminderWording): Result<Doctor> {
+        stored = stored!!.copy(reminder = wording)
+        return refreshMyProfile()
+    }
+    override suspend fun setBookingAlerts(on: Boolean): Result<Doctor> {
+        stored = stored!!.copy(bookingAlerts = on)
+        return refreshMyProfile()
+    }
     override suspend fun uploadMyPhoto(jpegBytes: ByteArray) = refreshMyProfile()
     override suspend fun uploadMyLicenseDocument(jpegBytes: ByteArray) = refreshMyProfile()
     override suspend fun photoUrl(path: String): String? = null

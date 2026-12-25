@@ -103,7 +103,7 @@ class AppointmentViewModelsTest {
 
     @Test
     fun `the diary shows my day and changes the status`() {
-        val vm = DiaryViewModel(patients, doctors)
+        val vm = DiaryViewModel(patients, doctors, FakeNotificationRepository())
         val scope = CoroutineScope(Dispatchers.Main)
         scope.launch { vm.state.collect {} }
         vm.onDay(kotlinx.datetime.LocalDate(2030, 1, 10))

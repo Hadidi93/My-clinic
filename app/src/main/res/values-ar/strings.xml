@@ -536,4 +536,5 @@
     </plurals>
     <string name="push_secretary_request">يوجد طلب سكرتارية للعمل معك</string>
     <string name="push_secretary_response">رد أحد الأطباء على طلبك</string>
+    <string name="push_appointments_changed">تغيرت مواعيدك</string>
 </resources>
