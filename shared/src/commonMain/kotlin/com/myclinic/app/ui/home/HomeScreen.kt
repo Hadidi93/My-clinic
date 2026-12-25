@@ -193,6 +193,23 @@ fun HomeScreen(
                         }
                     }
                 }
+                if (state.inHospital.isNotEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Text("${stringResource(Res.string.adm_now)} (${state.inHospital.size})", style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(top = 8.dp).semantics { heading() })
+                    }
+                    items(state.inHospital, key = { it.admission.id }, span = { GridItemSpan(maxLineSpan) }) { stay ->
+                        Card(Modifier.fillMaxWidth().clickable { onOpenPatient(stay.patient.id) }) {
+                            Column(Modifier.padding(16.dp).heightIn(min = 40.dp)) {
+                                Text(stringResource(Res.string.adm_since, formatDate(stay.admission.admittedOn).orEmpty()),
+                                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                                Text(stay.patient.fullName, style = MaterialTheme.typography.titleMedium)
+                                Text(listOfNotNull(stay.admission.hospital, stay.admission.reason?.takeIf { it.isNotBlank() }).joinToString(" · "),
+                                    style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                }
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(stringResource(Res.string.home_upcoming_operations), style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(top = 8.dp).semantics { heading() })

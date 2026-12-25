@@ -41,9 +41,15 @@ object Vocabulary {
         RecordTable.ATTACHMENTS to Localized("File", "ملف"),
         RecordTable.PRESCRIPTIONS to Localized("Prescriptions", "الوصفات الطبية"),
         RecordTable.APPOINTMENTS to Localized("Appointments", "المواعيد"),
+        RecordTable.HOSPITAL_ADMISSIONS to Localized("Hospital admissions", "الإقامة بالمستشفيات"),
+        RecordTable.MEDICAL_REPORTS to Localized("Reports", "التقارير"),
     )
 
     val FIELDS: Map<String, Localized> = mapOf(
+        // Hospital admissions
+        "admitted_on" to Localized("Date in", "تاريخ الدخول"),
+        "discharged_on" to Localized("Date out (empty = still admitted)", "تاريخ الخروج (فارغ = ما زال بالمستشفى)"),
+        "reason" to Localized("Reason for admission", "سبب الدخول"),
         // Personal data
         "full_name" to Localized("Full name", "الاسم الكامل"),
         "sex" to Localized("Sex", "الجنس"),

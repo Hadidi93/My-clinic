@@ -46,6 +46,11 @@ object Dates {
         }
     }
 
+    /** "24/12/2026", as printed on papers. */
+    fun paper(value: String?): String? = localDate(value)?.let {
+        "${it.dayOfMonth.toString().padStart(2, '0')}/${it.monthNumber.toString().padStart(2, '0')}/${it.year}"
+    }
+
     /** A sortable number; missing dates sort as oldest. */
     fun sortKey(value: String?): Long = instant(value)?.toEpochMilliseconds() ?: Long.MIN_VALUE
 

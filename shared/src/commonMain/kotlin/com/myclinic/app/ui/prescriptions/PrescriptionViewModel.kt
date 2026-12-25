@@ -12,9 +12,10 @@ import com.myclinic.app.data.prescription.PrescriptionSetupRepository
 import com.myclinic.app.data.records.PatientRepository
 import com.myclinic.app.data.toDataError
 import com.myclinic.app.ui.navigation.PrescriptionRoute
-import com.myclinic.domain.prescription.Prescription
+import com.myclinic.domain.prescription.PaperDoc
 import com.myclinic.domain.record.Dates
 import com.myclinic.domain.record.RecordTable
+import com.myclinic.domain.report.MedicalReport
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +29,8 @@ import kotlinx.serialization.json.put
 
 data class RxViewState(
     val loading: Boolean = true,
-    val rx: Prescription? = null,
+    /** A prescription or a report. */
+    val rx: PaperDoc? = null,
     val patientName: String = "",
     val pages: List<ImageBitmap> = emptyList(),
     /** I wrote it: only then can it be printed or shared. */
@@ -39,10 +41,11 @@ data class RxViewState(
     val share: ExportedFile? = null,
     val error: DataError? = null,
 ) {
+    val isReport: Boolean get() = rx is MedicalReport
     val canOutput: Boolean get() = mine && rx != null && !rx.isCancelled && pages.isNotEmpty()
 }
 
-/** An issued prescription: look at it, print it, share it or cancel it. */
+/** An issued prescription or report: look at it, print it, share it or cancel it. */
 class PrescriptionViewModel(
     savedStateHandle: SavedStateHandle,
     private val patients: PatientRepository,
@@ -56,14 +59,15 @@ class PrescriptionViewModel(
     val state: StateFlow<RxViewState> = _state.asStateFlow()
     private var pdf: ByteArray? = null
 
-    private data class Shown(val rx: Prescription?, val patientName: String, val myId: String?, val owner: Boolean)
+    private data class Shown(val rx: PaperDoc?, val patientName: String, val myId: String?, val owner: Boolean)
 
     init {
         viewModelScope.launch {
             combine(patients.record(patientId), doctors.myProfile) { record, me ->
                 val rx = record?.prescriptions?.firstOrNull { it.id == prescriptionId }
+                    ?: record?.reports?.firstOrNull { it.id == prescriptionId }
                 // The server's time stamps change after the upload: no reason to draw it again.
-                Shown(rx?.copy(createdAt = null, updatedAt = null, issuedAt = rx.issuedAt ?: rx.createdAt),
+                Shown(rx?.settled(),
                     record?.patient?.fullName.orEmpty(), me?.id, me != null && record?.patient?.ownerId == me.id)
             }.distinctUntilChanged().collect(::show)
         }
@@ -120,7 +124,7 @@ class PrescriptionViewModel(
         _state.update { it.copy(working = true, error = null) }
         viewModelScope.launch {
             try {
-                patients.saveChanges(RecordTable.PRESCRIPTIONS, patientId, prescriptionId, buildJsonObject {
+                patients.saveChanges(if (s.isReport) RecordTable.MEDICAL_REPORTS else RecordTable.PRESCRIPTIONS, patientId, prescriptionId, buildJsonObject {
                     put("cancelled_at", Dates.nowIso())
                     put("cancel_reason", reason.trim().take(300).ifEmpty { null })
                 })

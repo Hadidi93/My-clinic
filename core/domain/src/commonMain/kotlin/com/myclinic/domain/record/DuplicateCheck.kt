@@ -29,6 +29,9 @@ object DuplicateCheck {
             RecordTable.FAMILY_HISTORY -> v("condition")?.let { c ->
                 record.familyHistory.match { it.relation == v("relation") && same(it.condition, c) }
             }
+            RecordTable.HOSPITAL_ADMISSIONS -> v("admitted_on")?.let { from ->
+                record.admissions.match { Admissions.clash(it, v("hospital").orEmpty(), from, v("discharged_on")) }
+            }
             else -> null
         }
     }

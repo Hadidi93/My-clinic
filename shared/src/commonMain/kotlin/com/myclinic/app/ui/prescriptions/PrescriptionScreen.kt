@@ -22,17 +22,20 @@ import com.myclinic.app.ui.components.FullScreenLoading
 import com.myclinic.app.ui.components.MessageCard
 import com.myclinic.app.ui.components.PrimaryButton
 import com.myclinic.app.ui.components.SecondaryButton
+import com.myclinic.app.ui.components.currentAppLanguage
 import com.myclinic.app.ui.components.message
 import com.myclinic.app.ui.components.rememberFilePrinter
 import com.myclinic.app.ui.components.rememberFileSharer
 import com.myclinic.app.ui.patients.formatDate
+import com.myclinic.domain.report.MedicalReport
+import com.myclinic.domain.report.ReportKind
 import com.myclinic.shared.resources.*
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-/** An issued prescription. */
+/** An issued prescription or report. [onReplace]: write a corrected report. */
 @Composable
-fun PrescriptionScreen(onBack: () -> Unit, viewModel: PrescriptionViewModel = koinViewModel()) {
+fun PrescriptionScreen(onBack: () -> Unit, onReplace: (MedicalReport) -> Unit, viewModel: PrescriptionViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val share = rememberFileSharer()
     val print = rememberFilePrinter()
@@ -42,7 +45,7 @@ fun PrescriptionScreen(onBack: () -> Unit, viewModel: PrescriptionViewModel = ko
         state.share?.let { share(it); viewModel.onOutputHandled() }
     }
 
-    RxScaffold(stringResource(Res.string.tl_prescription), onBack) {
+    RxScaffold((state.rx as? MedicalReport)?.let { ReportKind.LABELS[it.kind]?.get(currentAppLanguage()) } ?: stringResource(Res.string.tl_prescription), onBack) {
         val rx = state.rx
         if (state.loading) {
             FullScreenLoading()
@@ -60,13 +63,16 @@ fun PrescriptionScreen(onBack: () -> Unit, viewModel: PrescriptionViewModel = ko
         if (state.canOutput) {
             PrimaryButton(stringResource(Res.string.rx_print), viewModel::print, enabled = !state.working)
             SecondaryButton(stringResource(Res.string.rx_share), viewModel::share, enabled = !state.working)
-            HelpText(stringResource(Res.string.rx_share_hint))
+            HelpText(stringResource(if (state.isReport) Res.string.rep_share_hint else Res.string.rx_share_hint))
         } else if (!state.mine) {
             HelpText(stringResource(Res.string.rx_only_writer))
         }
         if (state.canCancel) {
+            (rx as? MedicalReport)?.let { report ->
+                SecondaryButton(stringResource(Res.string.rep_correct), { onReplace(report) }, enabled = !state.working)
+            }
             TextButton(onClick = { asking = true }, enabled = !state.working, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(Res.string.rx_cancel), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(if (state.isReport) Res.string.rep_cancel else Res.string.rx_cancel), color = MaterialTheme.colorScheme.error)
             }
         }
     }
@@ -75,16 +81,16 @@ fun PrescriptionScreen(onBack: () -> Unit, viewModel: PrescriptionViewModel = ko
         var reason by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { asking = false },
-            title = { Text(stringResource(Res.string.rx_cancel)) },
+            title = { Text(stringResource(if (state.isReport) Res.string.rep_cancel else Res.string.rx_cancel)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(Res.string.rx_cancel_body))
+                    Text(stringResource(if (state.isReport) Res.string.rep_cancel_body else Res.string.rx_cancel_body))
                     AppTextField(reason, { reason = it.take(300) }, stringResource(Res.string.rx_cancel_reason))
                 }
             },
             confirmButton = {
                 TextButton(onClick = { asking = false; viewModel.cancel(reason) }) {
-                    Text(stringResource(Res.string.rx_cancel), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(if (state.isReport) Res.string.rep_cancel else Res.string.rx_cancel), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(Res.string.rx_keep)) } },

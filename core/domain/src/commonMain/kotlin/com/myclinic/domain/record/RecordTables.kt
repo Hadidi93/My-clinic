@@ -3,6 +3,7 @@ package com.myclinic.domain.record
 import com.myclinic.domain.appointment.Appointment
 import com.myclinic.domain.model.RecordSection
 import com.myclinic.domain.prescription.Prescription
+import com.myclinic.domain.report.MedicalReport
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.JsonObject
 
@@ -23,6 +24,7 @@ enum class RecordTable(val tableName: String, val section: RecordSection) {
     EXAMINATIONS("examinations", RecordSection.EXAMINATION),
     SURGICAL_CASES("surgical_cases", RecordSection.SURGICAL_CARE),
     POSTOP_FOLLOWUPS("postop_followups", RecordSection.SURGICAL_CARE),
+    HOSPITAL_ADMISSIONS("hospital_admissions", RecordSection.SURGICAL_CARE),
     INVESTIGATION_REQUESTS("investigation_requests", RecordSection.INVESTIGATIONS),
     INVESTIGATION_RESULTS("investigation_results", RecordSection.INVESTIGATIONS),
 
@@ -33,10 +35,13 @@ enum class RecordTable(val tableName: String, val section: RecordSection) {
     PRESCRIPTIONS("prescriptions", RecordSection.MEDICATIONS),
 
     /** Visits in a doctor's diary: booked on their own screen. Never part of a consult. */
-    APPOINTMENTS("appointments", RecordSection.IDENTIFIERS);
+    APPOINTMENTS("appointments", RecordSection.IDENTIFIERS),
+
+    /** Issued operation reports and discharge summaries: written on their own screen, locked afterwards. */
+    MEDICAL_REPORTS("medical_reports", RecordSection.SURGICAL_CARE);
 
     /** Kept between the patient's own doctors: a consult never includes these, whatever was shared. */
-    val neverInConsults: Boolean get() = this == PRESCRIPTIONS || this == APPOINTMENTS
+    val neverInConsults: Boolean get() = this == PRESCRIPTIONS || this == APPOINTMENTS || this == MEDICAL_REPORTS
 
     companion object {
         fun fromTableName(name: String): RecordTable? = entries.firstOrNull { it.tableName == name }
@@ -99,6 +104,10 @@ object PatientRecordAssembler {
                 .sortedByDescending { Dates.sortKey(it.issuedAt ?: it.createdAt) },
             appointments = list(RecordTable.APPOINTMENTS, Appointment.serializer())
                 .sortedByDescending { Dates.sortKey(it.startsAt) },
+            admissions = list(RecordTable.HOSPITAL_ADMISSIONS, HospitalAdmission.serializer())
+                .sortedByDescending { Dates.sortKey(it.admittedOn) },
+            reports = list(RecordTable.MEDICAL_REPORTS, MedicalReport.serializer())
+                .sortedByDescending { Dates.sortKey(it.issuedAt ?: it.createdAt) },
         )
     }
 

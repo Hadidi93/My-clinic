@@ -14,6 +14,7 @@ enum class FieldType {
     TAGS,           // list of short labels
     CONDITION,      // chronic-disease list or free text; fills name + condition_code
     SURGICAL_CASE,  // picks one of the patient's surgical cases
+    HOSPITAL,       // free text, with the hospitals used before offered
     FACILITY,       // picks a lab/radiology department (or none = handled by the doctor)
     INVESTIGATION_REQUEST, // picks one of the patient's investigation requests (optional)
     LAB_VALUES,     // typed results, stored as a JSON list of LabValue
@@ -191,6 +192,18 @@ object FormSpecs {
         ),
     )
 
+    /** A stay in hospital. No date out = still admitted. */
+    val ADMISSION = FormSpec(
+        RecordTable.HOSPITAL_ADMISSIONS,
+        listOf(
+            FieldSpec("hospital", FieldType.HOSPITAL, required = true, maxLength = 120),
+            FieldSpec("admitted_on", FieldType.DATE, required = true, default = "today"),
+            FieldSpec("discharged_on", FieldType.DATE),
+            FieldSpec("reason", FieldType.MULTILINE, maxLength = 500),
+            FieldSpec("surgical_case_id", FieldType.SURGICAL_CASE),
+        ),
+    )
+
     val INVESTIGATION_KINDS = listOf("lab", "imaging", "pathology", "other")
 
     val INVESTIGATION_REQUEST = FormSpec(
@@ -233,7 +246,7 @@ object FormSpecs {
 
     val ALL: List<FormSpec> = listOf(
         PATIENT, COMPLAINT, CONDITION, SURGICAL_HISTORY, MEDICATION, ALLERGY,
-        FAMILY_HISTORY, SOCIAL_HISTORY, EXAMINATION, SURGICAL_CASE, FOLLOWUP,
+        FAMILY_HISTORY, SOCIAL_HISTORY, EXAMINATION, SURGICAL_CASE, FOLLOWUP, ADMISSION,
         INVESTIGATION_REQUEST, INVESTIGATION_RESULT, DOCUMENT,
     )
 

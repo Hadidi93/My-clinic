@@ -18,6 +18,9 @@ import com.myclinic.domain.prescription.PrescriptionSetup
 import com.myclinic.domain.prescription.RxItem
 import com.myclinic.domain.prescription.RxText
 import com.myclinic.domain.prescription.SignatureFormat
+import com.myclinic.domain.report.MedicalReport
+import com.myclinic.domain.report.ReportKind
+import com.myclinic.domain.report.Reports
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -66,6 +69,30 @@ class PrescriptionPaperDeviceTest {
             File(dir, "$name-${i + 1}.png").outputStream().use { p.asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false).compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
         pages
+    }
+
+    @Test
+    fun reportsAreDrawnInBothLanguages() = runBlocking {
+        val head = Letterhead(nameAr = "د. تجريبي أحمد", nameEn = "Dr Demo Ahmed", workplaceEn = "Demo Clinic", signature = SignatureFormat.NAME)
+        val dir = File(context.filesDir, "paper-test").apply { mkdirs() }
+        for ((kind, lang) in listOf(ReportKind.OPERATION to "en", ReportKind.DISCHARGE to "ar", ReportKind.DISCHARGE to "en")) {
+            val report = MedicalReport(
+                id = "demo", patientId = "demo", kind = kind, issuedAt = "2026-01-03T10:00:00Z", language = lang, patientAge = 45, letterhead = head, signed = true,
+                content = Reports.content(kind, Reports.fields(kind).associate { f ->
+                    f.key to when (f.key) {
+                        "date", "next_visit" -> "2026-01-02"
+                        "warning_signs" -> Reports.commonWarningSigns(lang)
+                        "procedure" -> "Demo sentence. ".repeat(120)
+                        else -> if (lang == "ar") "نص تجريبي" else "Demo text"
+                    }
+                }),
+            )
+            val pages = paper.pages(paper.pdf(report, "Demo Patient", PrescriptionSetup(head)))
+            assertTrue(pages.isNotEmpty())
+            pages.forEachIndexed { i, p ->
+                File(dir, "$kind-$lang-${i + 1}.png").outputStream().use { p.asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false).compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        }
     }
 
     /** How many sampled points of a page area (in A5 points) satisfy [test]. */

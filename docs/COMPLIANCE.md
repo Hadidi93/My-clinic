@@ -86,6 +86,8 @@
 - [ ] Prescriptions: ask the Medical Syndicate or your lawyer (1) whether a printed signature is accepted or a hand
       signature and stamp are required, (2) what must appear on the paper, (3) the rules for controlled medicines.
       Until then, sign and stamp by hand, and do not use the app for controlled medicines
+- [ ] Reports: ask your hospital whether its own forms are required, and your lawyer whether the surgeon's name
+      inside a report may stay after that doctor deletes their account
 - [ ] WhatsApp reminders: ask your lawyer whether patients must agree first, because their number and
       the appointment pass through WhatsApp (outside Egypt). Ask patients and respect a "no"
 - [ ] Before using exports for research: ethics committee (IRB) approval and, where the law

@@ -5,8 +5,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import com.myclinic.app.data.export.ExportedFile
 import com.myclinic.app.ui.files.FileRenderer
 import com.myclinic.domain.prescription.LogoChoice
+import com.myclinic.domain.prescription.PaperDoc
 import com.myclinic.domain.prescription.PaperStyle
-import com.myclinic.domain.prescription.Prescription
 import com.myclinic.domain.prescription.PrescriptionSetup
 import com.myclinic.domain.prescription.SignatureFormat
 import kotlinx.coroutines.CancellationException
@@ -22,13 +22,13 @@ interface PaperPdfWriter {
     suspend fun save(bytes: ByteArray, title: String): ExportedFile
 }
 
-/** Turns a prescription into its finished paper: the same PDF is previewed, printed and shared. */
+/** Turns a prescription or report into its finished paper: the same PDF is previewed, printed and shared. */
 interface PrescriptionPaper {
     /**
      * [setup] is the writing doctor's own setup (signature and logo photo);
      * null when someone else looks at the prescription.
      */
-    suspend fun pdf(rx: Prescription, patientName: String, setup: PrescriptionSetup?): ByteArray
+    suspend fun pdf(rx: PaperDoc, patientName: String, setup: PrescriptionSetup?): ByteArray
     suspend fun save(bytes: ByteArray, title: String): ExportedFile
     /** The pages as pictures for the screen. */
     suspend fun pages(bytes: ByteArray): List<ImageBitmap>
@@ -40,7 +40,7 @@ class PdfPrescriptionPaper(
     private val pdf: PaperPdfWriter,
     private val renderer: FileRenderer,
 ) : PrescriptionPaper {
-    override suspend fun pdf(rx: Prescription, patientName: String, setup: PrescriptionSetup?): ByteArray = withContext(Dispatchers.Default) {
+    override suspend fun pdf(rx: PaperDoc, patientName: String, setup: PrescriptionSetup?): ByteArray = withContext(Dispatchers.Default) {
         val head = rx.letterhead
         val modern = head.style == PaperStyle.MODERN
         val accent = if (head.style == PaperStyle.SIMPLE) Color.Black else TEAL

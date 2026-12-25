@@ -34,6 +34,9 @@ import kotlinx.serialization.Serializable
 )
 /** Writing a new prescription, looking at an issued one, and the doctor's own paper and signature. */
 @Serializable data class NewPrescriptionRoute(val patientId: String)
+/** An operation report or discharge summary; [replacesId]: correcting an issued one. */
+@Serializable data class NewReportRoute(val patientId: String, val replacesId: String? = null)
+/** Also shows issued reports: [prescriptionId] is then the report. */
 @Serializable data class PrescriptionRoute(val patientId: String, val prescriptionId: String)
 @Serializable object PrescriptionSetupRoute
 @Serializable data class InvestigationRoute(val patientId: String, val requestId: String)

@@ -317,6 +317,8 @@ data class PatientRecord(
     val attachments: List<Attachment> = emptyList(),
     val prescriptions: List<Prescription> = emptyList(),
     val appointments: List<Appointment> = emptyList(),
+    val admissions: List<HospitalAdmission> = emptyList(),
+    val reports: List<com.myclinic.domain.report.MedicalReport> = emptyList(),
 ) {
     fun resultsFor(request: InvestigationRequest): List<InvestigationResult> =
         investigationResults.filter { it.requestId == request.id }

@@ -4,6 +4,7 @@ import com.myclinic.domain.forms.Localized
 import com.myclinic.domain.record.Allergy
 import com.myclinic.domain.record.PatientSearch
 import com.myclinic.domain.record.RecordEntry
+import com.myclinic.domain.report.ReportTemplate
 import com.myclinic.domain.validation.normalizeDigits
 import kotlinx.serialization.Serializable
 
@@ -31,27 +32,27 @@ data class RxItem(
 data class Prescription(
     override val id: String,
     override val patientId: String,
-    val issuedAt: String? = null,
+    override val issuedAt: String? = null,
     /** Language of the paper and the instructions: "ar" or "en". */
-    val language: String = "ar",
+    override val language: String = "ar",
     /** The patient's age on the day it was written. */
-    val patientAge: Int? = null,
+    override val patientAge: Int? = null,
     /** Only when the doctor chose to print it. */
     val diagnosis: String? = null,
     val items: List<RxItem> = emptyList(),
     val notes: String? = null,
     val followUpOn: String? = null,
-    val letterhead: Letterhead = Letterhead(),
+    override val letterhead: Letterhead = Letterhead(),
     /** The printed signature was switched on (the picture itself is never stored here). */
-    val signed: Boolean = false,
-    val cancelledAt: String? = null,
-    val cancelReason: String? = null,
+    override val signed: Boolean = false,
+    override val cancelledAt: String? = null,
+    override val cancelReason: String? = null,
     override val createdBy: String? = null,
     override val createdAt: String? = null,
     override val updatedAt: String? = null,
     override val deletedAt: String? = null,
-) : RecordEntry {
-    val isCancelled: Boolean get() = cancelledAt != null
+) : RecordEntry, PaperDoc {
+    override fun settled() = copy(issuedAt = issuedAt ?: createdAt, createdAt = null, updatedAt = null)
 }
 
 /** Who and where, printed at the top and bottom of the paper. */
@@ -118,6 +119,9 @@ data class PrescriptionSetup(
     val signatureDrawing: List<List<Float>> = emptyList(),
     val signaturePhoto: String? = null,
     val logoPhoto: String? = null,
+    /** Hospital names this doctor has used, newest first. */
+    val hospitals: List<String> = emptyList(),
+    val reportTemplates: List<ReportTemplate> = emptyList(),
 ) {
     /** The chosen signature really exists, so it can be printed. */
     val canSign: Boolean
@@ -136,6 +140,21 @@ data class PrescriptionSetup(
         return copy(medicines = (fresh + medicines.filter { PatientSearch.normalize(it.name) !in names }).take(MAX_MEDICINES))
     }
 
+    fun rememberHospital(name: String): PrescriptionSetup {
+        val clean = name.trim()
+        if (clean.isEmpty()) return this
+        val key = PatientSearch.normalize(clean)
+        return copy(hospitals = (listOf(clean) + hospitals.filter { PatientSearch.normalize(it) != key }).take(MAX_HOSPITALS))
+    }
+
+    /** Hospitals to offer while typing; none once the name is complete. */
+    fun hospitalSuggestions(typed: String, max: Int = 6): List<String> {
+        val q = PatientSearch.normalize(typed)
+        return hospitals.filter { q in PatientSearch.normalize(it) && it != typed.trim() }
+            .sortedBy { if (PatientSearch.normalize(it).startsWith(q)) 0 else 1 }
+            .take(max)
+    }
+
     /** My own medicines that match what is being typed; names that start with it come first. */
     fun suggestions(typed: String, max: Int = 6): List<RxItem> {
         val q = PatientSearch.normalize(typed)
@@ -147,6 +166,7 @@ data class PrescriptionSetup(
 }
 
 private const val MAX_MEDICINES = 300
+private const val MAX_HOSPITALS = 100
 
 /** Limits, the same as (or tighter than) the checks in the database. */
 object RxRules {
@@ -243,14 +263,18 @@ object RxText {
         return listOfNotNull(main.ifEmpty { null }, item.note?.takeIf { it.isNotBlank() }).joinToString(". ")
     }
 
-    fun duration(n: Int, unit: String, language: String): String {
+    fun duration(n: Int, unit: String, language: String): String =
+        (if (language == "ar") "لمدة " else "for ") + count(n, unit, language)
+
+    /** "5 days" / "5 أيام" */
+    fun count(n: Int, unit: String, language: String): String {
         if (language != "ar") {
             val word = (UNITS[unit] ?: UNITS.getValue("days")).en
-            return "for $n ${if (n == 1) word.dropLast(1) else word}"
+            return "$n ${if (n == 1) word.dropLast(1) else word}"
         }
         val f = ARABIC_UNITS[unit] ?: ARABIC_UNITS.getValue("days")
         val rest = n % 100
-        return "لمدة " + when {
+        return when {
             n == 1 -> "${f.one} واحد"
             n == 2 -> f.two
             rest in 3..10 -> "$n ${f.few}"

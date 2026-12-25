@@ -335,6 +335,15 @@ Consult screen.
    - A secretary's booking, move or cancellation notifies the doctor without
      names, at most once per 15 minutes while unread; `doctors.booking_alerts`
      switches it off.
+15. **Admissions and reports** (migration 20).
+   - `hospital_admissions` belongs to the "Surgery, hospital stays & follow-up"
+     section of a consult; the date out can't be before the date in.
+   - `medical_reports` (operation reports, discharge summaries) are locked once
+     issued and can only be cancelled; `replaces_id` points to the report a
+     corrected one replaces. Never visible in consults or to secretaries.
+   - Hospital names and report templates are private, in `prescription_setup`.
+   - Deleting an account clears the printed heading of its reports. A surgeon's
+     name typed inside a report stays, as part of the patient's record.
 
 The same rules exist in Kotlin (`core/domain/.../permissions/`) so the app can
 hide buttons the server would refuse. **The server is the one that enforces

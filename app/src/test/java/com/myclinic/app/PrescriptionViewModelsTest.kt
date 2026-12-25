@@ -1,10 +1,6 @@
 package com.myclinic.app
 
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.SavedStateHandle
-import com.myclinic.app.data.export.ExportedFile
-import com.myclinic.app.data.prescription.PrescriptionPaper
-import com.myclinic.app.data.prescription.PrescriptionSetupRepository
 import com.myclinic.app.ui.prescriptions.PrescriptionEditorViewModel
 import com.myclinic.app.ui.prescriptions.PrescriptionSetupViewModel
 import com.myclinic.app.ui.prescriptions.PrescriptionViewModel
@@ -32,34 +28,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.lang.reflect.Proxy
 
 /** Writing, printing and cancelling prescriptions. Made-up patients and medicines only. */
 class PrescriptionViewModelsTest {
     @get:Rule val mainRule = MainDispatcherRule()
-
-    private class FakeSetups(var stored: PrescriptionSetup) : PrescriptionSetupRepository {
-        var offline = false
-        override suspend fun load() = if (offline) Result.failure(RuntimeException("offline")) else Result.success(stored)
-        override suspend fun save(change: (PrescriptionSetup) -> PrescriptionSetup): Result<PrescriptionSetup> {
-            stored = change(stored)
-            return Result.success(stored)
-        }
-        override suspend fun pushPending() = Unit
-        override suspend fun hasPending() = false
-    }
-
-    private class FakePaper : PrescriptionPaper {
-        val drawn = mutableListOf<Pair<Prescription, PrescriptionSetup?>>()
-        override suspend fun pdf(rx: Prescription, patientName: String, setup: PrescriptionSetup?): ByteArray {
-            drawn += rx to setup
-            return ByteArray(1)
-        }
-        override suspend fun save(bytes: ByteArray, title: String) = ExportedFile("/demo.pdf", "application/pdf", title)
-        override suspend fun pages(bytes: ByteArray) = listOf(image)
-        override suspend fun signature(setup: PrescriptionSetup?, format: String): ImageBitmap? = null
-        private val image = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(ImageBitmap::class.java)) { _, _, _ -> null } as ImageBitmap
-    }
 
     private val head = Letterhead(nameEn = "Dr Demo", signature = SignatureFormat.NAME)
     private val setups = FakeSetups(PrescriptionSetup(head))
@@ -138,10 +110,10 @@ class PrescriptionViewModelsTest {
         assertFalse("off unless the doctor's default is on", vm.state.value.printDiagnosis)
         assertTrue("a ready signature starts switched on", vm.state.value.printSignature)
         vm.preview()
-        assertNull(paper.drawn.last().first.diagnosis)
+        assertNull((paper.drawn.last().first as Prescription).diagnosis)
         assertTrue(paper.drawn.last().first.signed)
         vm.onPrintDiagnosis(true); vm.onPrintSignature(false); vm.preview()
-        assertEquals("Demo diagnosis", paper.drawn.last().first.diagnosis)
+        assertEquals("Demo diagnosis", (paper.drawn.last().first as Prescription).diagnosis)
         assertFalse(paper.drawn.last().first.signed)
         vm.onPrintDiagnosis(false); vm.preview(); vm.issue()
         assertEquals(JsonNull, patients.changes.first().third["diagnosis"])

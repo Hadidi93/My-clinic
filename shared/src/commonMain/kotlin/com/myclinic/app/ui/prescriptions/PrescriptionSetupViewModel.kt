@@ -116,6 +116,8 @@ class PrescriptionSetupViewModel(
     }
 
     fun deleteTemplate(id: String) = storeNow { s -> s.copy(templates = s.templates.filterNot { it.id == id }) }
+    fun deleteReportTemplate(id: String) = storeNow { s -> s.copy(reportTemplates = s.reportTemplates.filterNot { it.id == id }) }
+    fun deleteHospital(name: String) = storeNow { s -> s.copy(hospitals = s.hospitals - name) }
     fun deleteMedicine(name: String) = storeNow { s -> s.copy(medicines = s.medicines.filterNot { it.name == name }) }
 
     /** Lists are stored at once, without the unsaved heading typed on the screen. */

@@ -34,6 +34,7 @@ class DocumentFormTest {
         SavedStateHandle(mapOf("patientId" to "p1", "table" to "attachments", "entryId" to entryId, "requestId" to null)),
         repo,
         FakeFacilityRepository(),
+        FakeSetups(com.myclinic.domain.prescription.PrescriptionSetup()),
     )
 
     @Test

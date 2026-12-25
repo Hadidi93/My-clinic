@@ -3,10 +3,15 @@ package com.myclinic.app.data.prescription
 import androidx.compose.ui.graphics.ImageBitmap
 import com.myclinic.domain.prescription.Letterhead
 import com.myclinic.domain.prescription.LogoChoice
+import com.myclinic.domain.prescription.PaperDoc
 import com.myclinic.domain.prescription.PaperStyle
 import com.myclinic.domain.prescription.Prescription
 import com.myclinic.domain.prescription.SignatureFormat
 import com.myclinic.domain.record.Dates
+import com.myclinic.domain.report.MedicalReport
+import com.myclinic.domain.report.ReportFieldType
+import com.myclinic.domain.report.ReportKind
+import com.myclinic.domain.report.Reports
 
 enum class PaperAlign { LEFT, CENTER, RIGHT }
 
@@ -23,9 +28,9 @@ interface PaperCanvas {
     fun image(image: ImageBitmap, x: Float, y: Float, width: Float, height: Float)
 }
 
-/** Everything one prescription paper shows. [signature] is the drawn or photographed signature, if it is to be printed. */
+/** Everything one paper (a prescription or a report) shows. [signature] is the drawn or photographed signature, if it is to be printed. */
 class PrescriptionSheet(
-    val rx: Prescription,
+    val doc: PaperDoc,
     val patientName: String,
     val logo: ImageBitmap?,
     val rxSymbol: ImageBitmap?,
@@ -51,18 +56,83 @@ object PrescriptionLayout {
     private const val WHITE = 0xFFFFFFFF
     private const val RED = 0xFFBA1A1A
     private const val SIGN_H = 62f
+    private const val MAX_WORD = 200
+    private val SENTENCE_END = setOf('.', '!', '?', '؟', ';', '؛')
 
-    private class Block(val height: Float, val draw: (Float) -> Unit)
+    /** [split]: for long text, the part that fits in a given height and the rest (null if hardly anything fits). */
+    private class Block(val height: Float, val split: (Float) -> Pair<Block, Block>? = { null }, val draw: (Float) -> Unit)
 
     fun draw(c: PaperCanvas, sheet: PrescriptionSheet) {
-        val rx = sheet.rx
-        val head = rx.letterhead
-        val ar = rx.language == "ar"
+        val doc = sheet.doc
+        val head = doc.letterhead
+        val ar = doc.language == "ar"
         val simple = head.style == PaperStyle.SIMPLE
         val accent = if (simple) BLACK else TEAL
-        val start = if (ar) PaperAlign.RIGHT else PaperAlign.LEFT
 
-        // ---- the medicines and notes, as blocks that stay together
+        // ---- the content, as blocks that stay together
+        val blocks = when (doc) {
+            is Prescription -> prescriptionBlocks(c, doc, simple, accent)
+            is MedicalReport -> reportBlocks(c, doc, simple, accent)
+            else -> emptyList()
+        }
+
+        // ---- pages
+        var y = 0f
+        var page = 0
+        var bottom = 0f
+        fun frame() {
+            c.newPage()
+            page++
+            y = heading(c, sheet, accent)
+            y = patientLine(c, sheet, y)
+            if (doc.isCancelled) {
+                val style = PaperText(17f, bold = true, color = RED, align = PaperAlign.CENTER)
+                c.text("ملغاة — CANCELLED", MARGIN, y, CONTENT_W, style)
+                y += c.textHeight("CANCELLED", CONTENT_W, style) + 6f
+            }
+            if (doc is MedicalReport) {
+                val title = ReportKind.LABELS[doc.kind]?.get(doc.language).orEmpty()
+                val style = PaperText(14f, bold = true, color = accent, align = PaperAlign.CENTER, rtl = ar)
+                c.text(title, MARGIN, y, CONTENT_W, style)
+                y += c.textHeight(title, CONTENT_W, style) + 8f
+            } else sheet.rxSymbol?.let {
+                c.image(it, MARGIN, y, 30f, 36f)
+                y += 44f
+            }
+            bottom = footer(c, sheet, accent) - SIGN_H
+            signatures(c, sheet, bottom)
+            bottom -= 6f
+        }
+        frame()
+        fun nextPage() {
+            val style = PaperText(9f, color = GREY, align = PaperAlign.CENTER, rtl = ar)
+            c.text(if (ar) "صفحة $page، يتبع" else "Page $page, continued", MARGIN, bottom + 2f, CONTENT_W, style)
+            frame()
+        }
+        blocks.forEach { block ->
+            var b = block
+            var fresh = false // a new page was just started for this block
+            while (y + b.height > bottom) {
+                val parts = b.split(bottom - y)
+                if (parts != null) {
+                    parts.first.draw(y)
+                    b = parts.second
+                } else if (fresh) break
+                nextPage()
+                fresh = true
+            }
+            b.draw(y)
+            y += b.height
+        }
+        if (page > 1) {
+            c.text(if (ar) "صفحة $page، الأخيرة" else "Page $page, last", MARGIN, bottom + 2f, CONTENT_W,
+                PaperText(9f, color = GREY, align = PaperAlign.CENTER, rtl = ar))
+        }
+    }
+
+    private fun prescriptionBlocks(c: PaperCanvas, rx: Prescription, simple: Boolean, accent: Long): List<Block> {
+        val ar = rx.language == "ar"
+        val start = if (ar) PaperAlign.RIGHT else PaperAlign.LEFT
         val blocks = mutableListOf<Block>()
         rx.items.forEachIndexed { i, item ->
             val name = PaperText(12.5f, bold = true, color = if (simple) BLACK else INK)
@@ -84,48 +154,69 @@ object PrescriptionLayout {
         }
         rx.notes?.takeIf { it.isNotBlank() }?.let { paragraph(it, bold = false) }
         paperDate(rx.followUpOn)?.let { paragraph("${if (ar) "الإعادة" else "Next visit"}: ${isolate(it)}", bold = true) }
+        return blocks
+    }
 
-        // ---- pages
-        var y = 0f
-        var page = 0
-        var bottom = 0f
-        fun frame() {
-            c.newPage()
-            page++
-            y = heading(c, sheet, accent)
-            y = patientLine(c, sheet, y)
-            if (rx.isCancelled) {
-                val style = PaperText(17f, bold = true, color = RED, align = PaperAlign.CENTER)
-                c.text("ملغاة — CANCELLED", MARGIN, y, CONTENT_W, style)
-                y += c.textHeight("CANCELLED", CONTENT_W, style) + 6f
+    /** Short answers next to their label, long ones below it. Long text continues on the next page between two sentences. */
+    private fun reportBlocks(c: PaperCanvas, report: MedicalReport, simple: Boolean, accent: Long): List<Block> {
+        val ar = report.language == "ar"
+        val start = if (ar) PaperAlign.RIGHT else PaperAlign.LEFT
+        val label = PaperText(10.5f, bold = true, color = accent, align = start, rtl = ar)
+        val body = PaperText(11f, color = if (simple) BLACK else INK, align = start, rtl = ar)
+        val labelW = 104f
+        val valueW = CONTENT_W - labelW - 6f
+        val blocks = mutableListOf<Block>()
+        report.content.forEach { field ->
+            val spec = Reports.field(report.kind, field.key)
+            val name = spec?.label?.get(report.language) ?: field.key
+            val text = Reports.printed(report.kind, field)
+            if (spec != null && spec.type != ReportFieldType.LONG) {
+                val h = maxOf(c.textHeight(name, labelW, label), c.textHeight(text, valueW, body))
+                blocks += Block(h + 5f) { y ->
+                    c.text(name, if (ar) PAGE_W - MARGIN - labelW else MARGIN, y, labelW, label)
+                    c.text(text, if (ar) MARGIN else MARGIN + labelW + 6f, y, valueW, body)
+                }
+                return@forEach
             }
-            sheet.rxSymbol?.let {
-                c.image(it, MARGIN, y, 30f, 36f)
-                y += 44f
+            val nameH = c.textHeight(name, CONTENT_W, label) + 5f
+            val lines = text.lines().filter { it.isNotBlank() }
+            lines.forEachIndexed { i, line ->
+                val title: ((Float) -> Unit)? = if (i == 0) { y -> c.text(name, MARGIN, y + 3f, CONTENT_W, label) } else null
+                blocks += textBlock(c, line.split(' ').flatMap { it.chunked(MAX_WORD) }, body, if (i == lines.lastIndex) 8f else 1f, nameH, title)
             }
-            bottom = footer(c, sheet, accent) - SIGN_H
-            signatures(c, sheet, bottom)
-            bottom -= 6f
         }
-        frame()
-        blocks.forEach { b ->
-            if (y + b.height > bottom) {
-                val style = PaperText(9f, color = GREY, align = PaperAlign.CENTER, rtl = ar)
-                c.text(if (ar) "صفحة $page، يتبع" else "Page $page, continued", MARGIN, bottom + 2f, CONTENT_W, style)
-                frame()
-            }
-            b.draw(y)
-            y += b.height
-        }
-        if (page > 1) {
-            c.text(if (ar) "صفحة $page، الأخيرة" else "Page $page, last", MARGIN, bottom + 2f, CONTENT_W,
-                PaperText(9f, color = GREY, align = PaperAlign.CENTER, rtl = ar))
+        return blocks
+    }
+
+    /** One paragraph, under its [title] if it has one. It can continue on the next page, after a sentence where possible. */
+    private fun textBlock(c: PaperCanvas, words: List<String>, style: PaperText, gap: Float, titleH: Float, title: ((Float) -> Unit)?): Block {
+        val text = words.joinToString(" ")
+        val top = if (title == null) 0f else titleH
+        fun height(n: Int) = c.textHeight(words.take(n).joinToString(" "), CONTENT_W, style)
+        return Block(
+            top + height(words.size) + gap,
+            split = { space ->
+                val room = space - top
+                if (words.size < 2 || room < 3 * height(1)) null else {
+                    var low = 1
+                    var high = words.size
+                    while (high - low > 1) {
+                        val mid = (low + high) / 2
+                        if (height(mid) <= room) low = mid else high = mid
+                    }
+                    val end = (low downTo low * 2 / 3 + 1).firstOrNull { words[it - 1].lastOrNull() in SENTENCE_END } ?: low
+                    textBlock(c, words.take(end), style, 0f, titleH, title) to textBlock(c, words.drop(end), style, gap, titleH, null)
+                }
+            },
+        ) { y ->
+            title?.invoke(y)
+            c.text(text, MARGIN, y + top, CONTENT_W, style)
         }
     }
 
     /** Doctor's name, title, workplace and logo. Returns where the content below starts. */
     private fun heading(c: PaperCanvas, sheet: PrescriptionSheet, accent: Long): Float {
-        val head = sheet.rx.letterhead
+        val head = sheet.doc.letterhead
         // Shown in both languages when both are filled in.
         val arabic = listOf(head.nameAr, head.titleAr, head.workplaceAr).map { it.trim() }
         val english = listOf(head.nameEn, head.titleEn, head.workplaceEn).map { it.trim() }
@@ -197,14 +288,14 @@ object PrescriptionLayout {
     }
 
     private fun patientLine(c: PaperCanvas, sheet: PrescriptionSheet, top: Float): Float {
-        val rx = sheet.rx
+        val rx = sheet.doc
         val ar = rx.language == "ar"
         val modern = rx.letterhead.style == PaperStyle.MODERN
         val style = PaperText(10.5f, color = if (rx.letterhead.style == PaperStyle.SIMPLE) BLACK else INK, rtl = ar)
         val name = "${if (ar) "الاسم" else "Name"}: ${isolate(sheet.patientName)}"
         val age = rx.patientAge?.let { "${if (ar) "السن" else "Age"}: $it" }
         val date = "${if (ar) "التاريخ" else "Date"}: ${isolate(paperDate(rx.issuedAt ?: rx.createdAt).orEmpty())}"
-        val diagnosis = rx.diagnosis?.takeIf { it.isNotBlank() }?.let { "${if (ar) "التشخيص" else "Diagnosis"}: ${isolate(it)}" }
+        val diagnosis = (rx as? Prescription)?.diagnosis?.takeIf { it.isNotBlank() }?.let { "${if (ar) "التشخيص" else "Diagnosis"}: ${isolate(it)}" }
 
         val pad = if (modern) 8f else 0f
         val left = MARGIN + pad
@@ -229,11 +320,11 @@ object PrescriptionLayout {
 
     /** Address, phone and hours. Returns where the footer starts. */
     private fun footer(c: PaperCanvas, sheet: PrescriptionSheet, accent: Long): Float {
-        val head = sheet.rx.letterhead
+        val head = sheet.doc.letterhead
         val text = listOf(head.address.trim(), head.phone.trim(), head.hours.trim())
             .filter { it.isNotEmpty() }.joinToString(" · ") { isolate(it) }
         if (text.isEmpty()) return PAGE_H - 14f
-        val style = PaperText(9f, color = if (accent == BLACK) BLACK else GREY, align = PaperAlign.CENTER, rtl = sheet.rx.language == "ar")
+        val style = PaperText(9f, color = if (accent == BLACK) BLACK else GREY, align = PaperAlign.CENTER, rtl = sheet.doc.language == "ar")
         val h = c.textHeight(text, CONTENT_W, style)
         val top = PAGE_H - h - 20f
         if (head.style == PaperStyle.MODERN) c.rect(0f, top, PAGE_W, PAGE_H - top, PALE)
@@ -243,7 +334,7 @@ object PrescriptionLayout {
     }
 
     private fun signatures(c: PaperCanvas, sheet: PrescriptionSheet, top: Float) {
-        val rx = sheet.rx
+        val rx = sheet.doc
         val ar = rx.language == "ar"
         val w = 126f
         val lineY = top + 42f
@@ -273,9 +364,7 @@ object PrescriptionLayout {
         (if (ar) head.nameAr.ifBlank { head.nameEn } else head.nameEn.ifBlank { head.nameAr }).trim()
 
     /** 24/12/2026 */
-    fun paperDate(iso: String?): String? = Dates.localDate(iso)?.let {
-        "${it.dayOfMonth.toString().padStart(2, '0')}/${it.monthNumber.toString().padStart(2, '0')}/${it.year}"
-    }
+    fun paperDate(iso: String?): String? = Dates.paper(iso)
 
     /** Keeps a phone number, date or name in its own reading order inside a line of the other language. */
     private fun isolate(text: String) = "\u2068$text\u2069"

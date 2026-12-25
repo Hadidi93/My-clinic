@@ -205,6 +205,18 @@ fun PrescriptionSetupScreen(onBack: () -> Unit, viewModel: PrescriptionSetupView
                 ListRow(t.name, t.items.joinToString(", ") { it.name }) { viewModel.deleteTemplate(t.id) }
             }
         }
+        if (setup.reportTemplates.isNotEmpty()) {
+            SectionTitle(stringResource(Res.string.rep_templates))
+            setup.reportTemplates.forEach { t ->
+                ListRow(t.name, com.myclinic.domain.report.ReportKind.LABELS[t.kind]?.get(com.myclinic.app.ui.components.currentAppLanguage())) {
+                    viewModel.deleteReportTemplate(t.id)
+                }
+            }
+        }
+        if (setup.hospitals.isNotEmpty()) {
+            SectionTitle(stringResource(Res.string.rep_hospitals))
+            setup.hospitals.forEach { h -> ListRow(h, null) { viewModel.deleteHospital(h) } }
+        }
         if (setup.medicines.isNotEmpty()) {
             SectionTitle(stringResource(Res.string.rx_medicine_list))
             setup.medicines.forEach { m -> ListRow(m.name, null) { viewModel.deleteMedicine(m.name) } }

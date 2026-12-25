@@ -152,6 +152,7 @@ fun EntryFormScreen(
                         val context = FieldContext(
                             surgicalCases = state.surgicalCases,
                             openRequests = state.openRequests,
+                            hospitals = { state.setup?.hospitalSuggestions(it).orEmpty() },
                             facilities = state.facilities,
                             onAddFacility = viewModel::addFacility,
                             onRequestPicked = viewModel::onRequestPicked,
@@ -306,6 +307,7 @@ private fun existingSummary(entry: RecordEntry): String = when (entry) {
     is SurgicalHistoryItem -> listOfNotNull(entry.procedure, formatDate(entry.performedOn))
     is Medication -> listOfNotNull(entry.name, entry.dose?.takeIf { it.isNotBlank() })
     is Allergy -> listOf(entry.allergen)
+    is com.myclinic.domain.record.HospitalAdmission -> listOfNotNull(entry.hospital, formatDate(entry.admittedOn))
     is FamilyHistoryItem -> listOfNotNull(optionLabel(entry.relation), entry.condition)
     else -> emptyList()
 }.joinToString(" · ")

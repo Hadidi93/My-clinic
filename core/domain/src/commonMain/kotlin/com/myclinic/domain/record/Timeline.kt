@@ -1,5 +1,7 @@
 package com.myclinic.domain.record
 
+import com.myclinic.domain.report.ReportKind
+
 /** What happened, for choosing the icon and label on the timeline. */
 enum class TimelineKind {
     PATIENT_ADDED,
@@ -16,6 +18,10 @@ enum class TimelineKind {
     INVESTIGATION_REQUESTED,
     INVESTIGATION_RESULT,
     PRESCRIPTION,
+    ADMITTED,
+    LEFT_HOSPITAL,
+    OPERATION_REPORT,
+    DISCHARGE_SUMMARY,
 }
 
 /**
@@ -89,6 +95,15 @@ object TimelineBuilder {
         }
         record.followups.forEach {
             add(TimelineKind.FOLLOW_UP, it.visitDate, it.woundStatus ?: "", it.notes, RecordTable.POSTOP_FOLLOWUPS, it.id)
+        }
+
+        record.admissions.forEach {
+            add(TimelineKind.ADMITTED, it.admittedOn, it.hospital, it.reason, RecordTable.HOSPITAL_ADMISSIONS, it.id)
+            add(TimelineKind.LEFT_HOSPITAL, it.dischargedOn, it.hospital, null, RecordTable.HOSPITAL_ADMISSIONS, it.id)
+        }
+        record.reports.filterNot { it.isCancelled }.forEach {
+            add(if (it.kind == ReportKind.DISCHARGE) TimelineKind.DISCHARGE_SUMMARY else TimelineKind.OPERATION_REPORT,
+                it.issuedAt ?: it.createdAt, it.summary, null, RecordTable.MEDICAL_REPORTS, it.id)
         }
 
         record.investigationRequests.forEach {

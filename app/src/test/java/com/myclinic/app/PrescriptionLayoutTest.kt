@@ -7,11 +7,15 @@ import com.myclinic.app.data.prescription.PrescriptionLayout
 import com.myclinic.app.data.prescription.PrescriptionSheet
 import com.myclinic.domain.prescription.Letterhead
 import com.myclinic.domain.prescription.LogoChoice
+import com.myclinic.domain.prescription.PaperDoc
 import com.myclinic.domain.prescription.PaperStyle
 import com.myclinic.domain.prescription.Prescription
 import com.myclinic.domain.prescription.RxItem
 import com.myclinic.domain.prescription.RxText
 import com.myclinic.domain.prescription.SignatureFormat
+import com.myclinic.domain.report.MedicalReport
+import com.myclinic.domain.report.ReportKind
+import com.myclinic.domain.report.Reports
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -85,7 +89,7 @@ class PrescriptionLayoutTest {
         ),
     )
 
-    private fun draw(rx: Prescription, name: String, sign: Boolean = true): Recorder {
+    private fun draw(rx: PaperDoc, name: String, sign: Boolean = true): Recorder {
         val r = Recorder(mapOf(logo to "logo", symbol to "rx", signature to "signature"))
         PrescriptionLayout.draw(r, PrescriptionSheet(rx, "مريض تجريبي", logo, symbol, signature.takeIf { sign }))
         r.save(name)
@@ -141,6 +145,41 @@ class PrescriptionLayoutTest {
         assertTrue(r.texts.any { "CANCELLED" in it.text })
         assertFalse("signature" in r.images)
         assertNothingOverlaps(r)
+    }
+
+    private fun report(kind: String, language: String, style: String, notes: String) = MedicalReport(
+        id = "r", patientId = "p", kind = kind, issuedAt = "2026-01-03T10:00:00Z", language = language, patientAge = 45, signed = true,
+        letterhead = rx(style, 1).letterhead,
+        content = Reports.content(kind, Reports.fields(kind).associate { f ->
+            f.key to when (f.key) {
+                "date", "next_visit" -> "2026-01-02"
+                "procedure", "instructions" -> notes
+                "warning_signs" -> Reports.commonWarningSigns(language)
+                else -> if (language == "ar") "نص تجريبي" else "Demo text for ${f.key}"
+            }
+        }),
+    )
+
+    @Test
+    fun `reports fit in every style and language`() {
+        PaperStyle.ALL.forEach { style ->
+            assertNothingOverlaps(draw(report(ReportKind.OPERATION, "en", style, "Demo steps."), "report-$style"))
+            listOf("ar", "en").forEach { assertNothingOverlaps(draw(report(ReportKind.DISCHARGE, it, style, "1. Demo\n2. Demo"), "discharge-$style-$it")) }
+        }
+    }
+
+    @Test
+    fun `very long operative notes continue on further pages without losing a word`() {
+        val notes = (1..260).joinToString(" ") { "Demo sentence number $it is here." } + "\n" + "x".repeat(900)
+        val r = draw(report(ReportKind.OPERATION, "en", PaperStyle.CLASSIC, notes), "report-long")
+        assertTrue(r.pages > 2)
+        assertNothingOverlaps(r)
+        (1 until r.pages).forEach { page ->
+            assertTrue("page $page is filled", r.texts.filter { it.page == page && it.w > 300 && it.y < 480 }.maxOf { it.y + it.h } > 380)
+        }
+        val printed = r.texts.map { it.text }.filter { "Demo sentence" in it }.joinToString(" ")
+        assertEquals((1..260).toList(), Regex("number (\\d+) is").findAll(printed).map { it.groupValues[1].toInt() }.toList())
+        assertEquals("the patient's name on every page", (1..r.pages).toSet(), r.texts.filter { "مريض تجريبي" in it.text }.map { it.page }.toSet())
     }
 
     @Test

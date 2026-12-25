@@ -27,6 +27,8 @@ import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Medication
@@ -79,6 +81,9 @@ import com.myclinic.domain.forms.PreopChecklist
 import com.myclinic.domain.appointment.AppointmentStatus
 import com.myclinic.domain.appointment.VisitType
 import com.myclinic.domain.forms.Vocabulary
+import com.myclinic.domain.prescription.RxText
+import com.myclinic.domain.record.Dates
+import com.myclinic.domain.report.ReportKind
 import com.myclinic.domain.record.PatientRecord
 import com.myclinic.domain.record.RecordTable
 import com.myclinic.domain.model.RecordSection
@@ -205,6 +210,8 @@ fun PatientDetailScreen(
                                     onDischarge = { if (record.patient.isDischarged) viewModel.setDischarged(false) else confirmDischarge = true },
                                     onBook = { onEdit(record.patient.id, RecordTable.APPOINTMENTS, null) },
                                     onPrescribe = { onEdit(record.patient.id, RecordTable.PRESCRIPTIONS, null) },
+                                    onAdmit = { onEdit(record.patient.id, RecordTable.HOSPITAL_ADMISSIONS, null) },
+                                    onReport = { onEdit(record.patient.id, RecordTable.MEDICAL_REPORTS, null) },
                                     onConsult = { onConsult(record.patient.id) },
                                     onRefer = { onRefer(record.patient.id) },
                                     onOpenReferrals = onOpenReferrals,
@@ -379,6 +386,8 @@ private fun PatientActions(
     onDischarge: () -> Unit,
     onBook: () -> Unit,
     onPrescribe: () -> Unit,
+    onAdmit: () -> Unit,
+    onReport: () -> Unit,
     onConsult: () -> Unit,
     onRefer: () -> Unit,
     onOpenReferrals: () -> Unit,
@@ -395,6 +404,10 @@ private fun PatientActions(
             leadingIcon = { Icon(Icons.Filled.CalendarMonth, contentDescription = null) }, modifier = Modifier.heightIn(min = 48.dp))
         AssistChip(onClick = onPrescribe, label = { Text(stringResource(Res.string.rx_write)) },
             leadingIcon = { Icon(Icons.Filled.Medication, contentDescription = null) }, modifier = Modifier.heightIn(min = 48.dp))
+        AssistChip(onClick = onReport, label = { Text(stringResource(Res.string.rep_write)) },
+            leadingIcon = { Icon(Icons.Filled.Description, contentDescription = null) }, modifier = Modifier.heightIn(min = 48.dp))
+        AssistChip(onClick = onAdmit, label = { Text(stringResource(Res.string.adm_add)) },
+            leadingIcon = { Icon(Icons.Filled.LocalHospital, contentDescription = null) }, modifier = Modifier.heightIn(min = 48.dp))
         if (isOwner) {
             AssistChip(onClick = onConsult, label = { Text(stringResource(Res.string.ask_colleague)) },
                 leadingIcon = { Icon(Icons.Filled.Forum, contentDescription = null) }, modifier = Modifier.heightIn(min = 48.dp))
@@ -439,7 +452,7 @@ internal fun RecordTab(
     visibleSections: Set<RecordSection>? = null,
 ) {
     fun visible(section: RecordSection) = visibleSections == null || section in visibleSections
-    // A consult never includes prescriptions (they can show the diagnosis) or appointments.
+    // A consult never includes prescriptions or reports (they can show the diagnosis) or appointments.
     fun visible(table: RecordTable) = visible(table.section) && (visibleSections == null || !table.neverInConsults)
     val lang = currentAppLanguage()
     fun opt(v: String?) = v?.let { Vocabulary.option(it).get(lang) }
@@ -504,6 +517,18 @@ internal fun RecordTab(
                     case?.plannedOperation ?: case?.diagnosis, f.notes,
                     if (files > 0) pluralStringResource(Res.plurals.file_count, files, files) else null,
                 ).joinToString(" — "))
+        },
+        RecordTable.HOSPITAL_ADMISSIONS to record.admissions.map {
+            val days = it.days(Dates.today())?.let { n -> RxText.count(n, "days", lang) }
+            EntryLine(it.id, it.hospital, listOfNotNull(
+                if (it.isCurrent) stringResource(Res.string.adm_since, formatDate(it.admittedOn).orEmpty())
+                else "${formatDate(it.admittedOn)} – ${formatDate(it.dischargedOn)}",
+                days, it.reason,
+            ).joinToString(" · "))
+        },
+        RecordTable.MEDICAL_REPORTS to record.reports.map {
+            EntryLine(it.id, listOfNotNull(ReportKind.LABELS[it.kind]?.get(lang), it.summary.ifBlank { null }).joinToString(": "),
+                listOfNotNull(formatDate(it.issuedAt ?: it.createdAt), cancelled.takeIf { _ -> it.isCancelled }).joinToString(" · "))
         },
     )
     // Investigations go after the examination, before surgery.

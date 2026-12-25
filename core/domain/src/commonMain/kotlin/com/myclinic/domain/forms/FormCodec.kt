@@ -15,7 +15,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 
-enum class FieldError { REQUIRED, TOO_LONG, NOT_A_NUMBER, OUT_OF_RANGE, INVALID_DATE, DATE_IN_FUTURE }
+enum class FieldError { REQUIRED, TOO_LONG, NOT_A_NUMBER, OUT_OF_RANGE, INVALID_DATE, DATE_IN_FUTURE, OUT_BEFORE_IN }
 
 /**
  * Converts between a database row (JSON) and what the form shows (plain
@@ -76,7 +76,7 @@ object FormCodec {
                 continue
             }
             val error: FieldError? = when (f.type) {
-                FieldType.TEXT, FieldType.MULTILINE, FieldType.PHONE, FieldType.CONDITION, FieldType.CHOICE ->
+                FieldType.TEXT, FieldType.MULTILINE, FieldType.PHONE, FieldType.CONDITION, FieldType.CHOICE, FieldType.HOSPITAL ->
                     if (f.maxLength != null && raw.length > f.maxLength) FieldError.TOO_LONG else null
                 FieldType.INT -> checkNumber(raw.normalizeDigits().toIntOrNull()?.toDouble(), f)
                 FieldType.DECIMAL -> checkNumber(parseDecimal(raw), f)
@@ -95,6 +95,11 @@ object FormCodec {
                 FieldType.FACILITY, FieldType.INVESTIGATION_REQUEST -> null
             }
             if (error != null) errors[f.key] = error
+        }
+        if (spec.field("discharged_on") != null && errors.isEmpty()) {
+            val left = Dates.localDate(values["discharged_on"]?.trim())
+            val came = Dates.localDate(values["admitted_on"]?.trim())
+            if (left != null && came != null && left < came) errors["discharged_on"] = FieldError.OUT_BEFORE_IN
         }
         return errors
     }
@@ -192,6 +197,7 @@ object FormCodec {
     /** Dates that describe the past and therefore can't be in the future. */
     private val PAST_ONLY_DATES = setOf(
         "date_of_birth", "onset_date", "diagnosed_on", "performed_on", "operation_date", "result_date", "doc_date",
+        "admitted_on", "discharged_on",
     )
 
     /** Current value of a field in a row, as text (for display). */

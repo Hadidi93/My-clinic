@@ -38,6 +38,7 @@ import com.myclinic.domain.record.Attachment
 import com.myclinic.app.ui.patients.PatientDetailScreen
 import com.myclinic.app.ui.patients.PatientListScreen
 import com.myclinic.app.ui.prescriptions.PrescriptionEditorScreen
+import com.myclinic.app.ui.reports.ReportEditorScreen
 import com.myclinic.app.ui.prescriptions.PrescriptionScreen
 import com.myclinic.app.ui.prescriptions.PrescriptionSetupScreen
 import com.myclinic.domain.record.DateFilter
@@ -183,7 +184,8 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                     nav.navigate(
                         when {
                             table == RecordTable.APPOINTMENTS -> BookAppointmentRoute(patientId, entryId)
-                            table != RecordTable.PRESCRIPTIONS -> EntryFormRoute(patientId, table.tableName, entryId)
+                            table == RecordTable.MEDICAL_REPORTS && entryId == null -> NewReportRoute(patientId)
+                            table != RecordTable.PRESCRIPTIONS && table != RecordTable.MEDICAL_REPORTS -> EntryFormRoute(patientId, table.tableName, entryId)
                             entryId == null -> NewPrescriptionRoute(patientId)
                             else -> PrescriptionRoute(patientId, entryId)
                         },
@@ -220,7 +222,20 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                 },
             )
         }
-        composable<PrescriptionRoute> { PrescriptionScreen(onBack = { nav.popBackStack() }) }
+        composable<PrescriptionRoute> {
+            PrescriptionScreen(
+                onBack = { nav.popBackStack() },
+                onReplace = { nav.navigate(NewReportRoute(it.patientId, it.id)) { popUpTo<PrescriptionRoute> { inclusive = true } } },
+            )
+        }
+        composable<NewReportRoute> { entry ->
+            val patientId = entry.toRoute<NewReportRoute>().patientId
+            ReportEditorScreen(
+                onClose = { nav.popBackStack() },
+                onSetup = { nav.navigate(PrescriptionSetupRoute) },
+                onIssued = { id -> nav.navigate(PrescriptionRoute(patientId, id)) { popUpTo<NewReportRoute> { inclusive = true } } },
+            )
+        }
         composable<PrescriptionSetupRoute> { PrescriptionSetupScreen(onBack = { nav.popBackStack() }) }
         composable<AccessLogRoute> {
             AccessLogScreen(onBack = { nav.popBackStack() })

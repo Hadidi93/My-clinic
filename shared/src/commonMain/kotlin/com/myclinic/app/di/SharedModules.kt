@@ -50,6 +50,7 @@ import com.myclinic.app.ui.appointments.RemindersViewModel
 import com.myclinic.app.ui.prescriptions.PrescriptionEditorViewModel
 import com.myclinic.app.ui.prescriptions.PrescriptionSetupViewModel
 import com.myclinic.app.ui.prescriptions.PrescriptionViewModel
+import com.myclinic.app.ui.reports.ReportEditorViewModel
 import com.myclinic.app.ui.profile.ChangePasswordViewModel
 import com.myclinic.app.ui.profile.DeleteAccountViewModel
 import com.myclinic.app.ui.profile.ProfileViewModel
@@ -139,6 +140,7 @@ val viewModelModule = module {
     viewModelOf(::BookAppointmentViewModel)
     viewModelOf(::PrescriptionEditorViewModel)
     viewModelOf(::PrescriptionViewModel)
+    viewModelOf(::ReportEditorViewModel)
     viewModelOf(::PrescriptionSetupViewModel)
     viewModelOf(::InvestigationViewModel)
     viewModelOf(::FileViewerViewModel)

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.myclinic.app.data.DataError
 import com.myclinic.app.data.facilities.FacilityRepository
 import com.myclinic.app.data.files.PickedFile
+import com.myclinic.app.data.prescription.PrescriptionSetupRepository
 import com.myclinic.app.data.records.PatientRepository
 import com.myclinic.app.data.toDataError
 import com.myclinic.app.ui.navigation.EntryFormRoute
@@ -14,6 +15,7 @@ import com.myclinic.domain.forms.FormCodec
 import com.myclinic.domain.forms.FormSpec
 import com.myclinic.domain.forms.FormSpecs
 import com.myclinic.domain.model.RecordSection
+import com.myclinic.domain.prescription.PrescriptionSetup
 import com.myclinic.domain.record.Allergy
 import com.myclinic.domain.record.Attachment
 import com.myclinic.domain.record.DuplicateCheck
@@ -47,6 +49,8 @@ data class EntryFormUiState(
     /** Requests a result can be filed under. */
     val openRequests: List<InvestigationRequest> = emptyList(),
     val facilities: List<Facility> = emptyList(),
+    /** Hospital admissions: my list of hospital names. */
+    val setup: PrescriptionSetup? = null,
     /** Files already attached to this entry. */
     val attachments: List<Attachment> = emptyList(),
     /** Files picked in this form, attached when it is saved. */
@@ -76,6 +80,7 @@ class EntryFormViewModel(
     savedStateHandle: SavedStateHandle,
     private val repository: PatientRepository,
     private val facilityRepository: FacilityRepository,
+    private val setups: PrescriptionSetupRepository,
 ) : ViewModel() {
 
     // The screen's arguments, read by name (works the same on Android and iPhone).
@@ -142,6 +147,10 @@ class EntryFormViewModel(
                     ).withDuplicateCheck()
                 }
             }
+        }
+        if (table == RecordTable.HOSPITAL_ADMISSIONS) {
+            // Without a connection the names are simply not offered.
+            viewModelScope.launch { setups.load().onSuccess { setup -> _state.update { it.copy(setup = setup) } } }
         }
         if (table == RecordTable.INVESTIGATION_REQUESTS) {
             viewModelScope.launch { facilityRepository.facilities.collect { list -> _state.update { it.copy(facilities = list) } } }
@@ -261,6 +270,7 @@ class EntryFormViewModel(
                     file = file,
                 )
             }
+            if (table == RecordTable.HOSPITAL_ADMISSIONS) setups.save { it.rememberHospital(s.values["hospital"].orEmpty()) }
             if (addAnother) {
                 val fresh = FormCodec.newValues(spec)
                 _state.update {

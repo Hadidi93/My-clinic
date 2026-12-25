@@ -10,7 +10,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import com.myclinic.app.data.records.PatientRepository
 import com.myclinic.domain.consult.NotificationKind
+import com.myclinic.domain.record.Admissions
 import com.myclinic.domain.record.Dashboard
+import com.myclinic.domain.record.InHospital
 import com.myclinic.domain.record.InvestigationCounts
 import com.myclinic.domain.record.InvestigationDashboard
 import com.myclinic.domain.record.ResultToReview
@@ -28,6 +30,7 @@ data class HomeUiState(
     val todaysAppointments: Int = 0,
     val totalPatients: Int = 0,
     val upcomingOperations: List<UpcomingOperation> = emptyList(),
+    val inHospital: List<InHospital> = emptyList(),
     val investigations: InvestigationCounts = InvestigationCounts(0, 0),
     val resultsToReview: List<ResultToReview> = emptyList(),
     val pendingChanges: Int = 0,
@@ -83,6 +86,7 @@ class HomeViewModel(
             todaysAppointments = Diary.onDay(Diary.all(live, doctors.myProfile.value?.id), today).count { it.appointment.takesTime },
             totalPatients = live.size,
             upcomingOperations = Dashboard.upcomingOperations(live, today),
+            inHospital = Admissions.inHospitalNow(live),
             investigations = InvestigationDashboard.counts(live),
             resultsToReview = InvestigationDashboard.toReview(live),
             pendingChanges = pending,

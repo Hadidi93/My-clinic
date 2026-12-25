@@ -20,6 +20,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -77,6 +78,8 @@ data class FieldContext(
     val surgicalCases: List<SurgicalCase> = emptyList(),
     /** Requests a result can be filed under. */
     val openRequests: List<InvestigationRequest> = emptyList(),
+    /** Hospitals used before that match what is typed. */
+    val hospitals: (String) -> List<String> = { emptyList() },
     val facilities: List<Facility> = emptyList(),
     val onAddFacility: ((name: String, kind: String, hospital: String) -> Unit)? = null,
     /** Called when a request is picked for a result, so the form can fill in its tests. */
@@ -103,6 +106,7 @@ fun FieldEditor(
 
     when (field.type) {
         FieldType.TEXT -> AppTextField(value, set, label, error = errorText, capitalization = KeyboardCapitalization.Sentences)
+        FieldType.HOSPITAL -> HospitalField(label, value, errorText, context.hospitals(value), set)
         FieldType.PHONE -> AppTextField(value, set, label, error = errorText, keyboardType = KeyboardType.Phone)
         FieldType.INT -> AppTextField(value, set, label, error = errorText, keyboardType = KeyboardType.Number,
             supportingText = rangeHint(field))
@@ -196,19 +200,33 @@ fun FieldEditor(
             }
         }
         FieldType.CONDITION -> ConditionField(label, value, values[FormCodec.CONDITION_CODE_KEY].orEmpty(), errorText, onValues)
-        FieldType.SURGICAL_CASE -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FieldType.SURGICAL_CASE -> if (surgicalCases.isNotEmpty() || field.required) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(label, style = MaterialTheme.typography.labelLarge)
             if (surgicalCases.isEmpty()) Text(stringResource(Res.string.no_surgical_cases))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 surgicalCases.forEach { c ->
                     FilterChip(
-                        selected = value == c.id, onClick = { set(c.id) },
+                        selected = value == c.id, onClick = { set(if (value == c.id && !field.required) "" else c.id) },
                         label = { Text(listOfNotNull(c.plannedOperation ?: c.diagnosis, formatDate(c.operationDate ?: c.plannedDate)).joinToString(" · ")) },
                         modifier = Modifier.heightIn(min = 48.dp),
                     )
                 }
             }
             errorText?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        }
+    }
+}
+
+/** A hospital name, with the ones used before a tap away. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun HospitalField(label: String, value: String, error: String?, known: List<String>, onChange: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        AppTextField(value, onChange, label, error = error, capitalization = KeyboardCapitalization.Sentences)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            known.forEach { name ->
+                AssistChip(onClick = { onChange(name) }, label = { Text(name) }, modifier = Modifier.heightIn(min = 48.dp))
+            }
         }
     }
 }

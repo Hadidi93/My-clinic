@@ -3,6 +3,8 @@ package com.myclinic.domain.record
 import com.myclinic.domain.forms.ChronicDiseases
 import com.myclinic.domain.forms.PreopChecklist
 import com.myclinic.domain.forms.Vocabulary
+import com.myclinic.domain.report.ReportKind
+import com.myclinic.domain.report.Reports
 import kotlinx.datetime.LocalDate
 
 /** A printable record: a title block and sections of lines. Turned into a PDF by the app. */
@@ -92,6 +94,16 @@ object RecordExport {
                 (c.operativeNotes?.let { "\n$it" } ?: "") + (c.complications?.let { "\n$it" } ?: "")
         })
         add(section(RecordTable.POSTOP_FOLLOWUPS), record.followups.map { join(formatDate(it.visitDate), opt(it.woundStatus), it.notes) })
+
+        add(section(RecordTable.HOSPITAL_ADMISSIONS), record.admissions.map {
+            join(it.hospital, "${field("admitted_on")}: ${formatDate(it.admittedOn)}",
+                it.dischargedOn?.let { d -> "${field("discharged_on")}: ${formatDate(d)}" }, it.reason)
+        })
+        add(section(RecordTable.MEDICAL_REPORTS), record.reports.filterNot { it.isCancelled }.map { r ->
+            join(ReportKind.LABELS[r.kind]?.get(language), formatDate(r.issuedAt ?: r.createdAt)) + r.content.joinToString("") {
+                "\n${Reports.field(r.kind, it.key)?.label?.get(language) ?: it.key}: ${Reports.printed(r.kind, it)}"
+            }
+        })
 
         return RecordDocument(title = p.fullName, subtitle = subtitle, sections = sections)
     }

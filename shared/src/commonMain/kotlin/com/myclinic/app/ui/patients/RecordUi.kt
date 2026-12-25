@@ -129,6 +129,7 @@ fun FieldError.message(): String = stringResource(
         FieldError.NOT_A_NUMBER -> Res.string.field_not_number
         FieldError.OUT_OF_RANGE -> Res.string.field_out_of_range
         FieldError.INVALID_DATE -> Res.string.field_invalid_date
+        FieldError.OUT_BEFORE_IN -> Res.string.field_out_before_in
         FieldError.DATE_IN_FUTURE -> Res.string.field_future_date
     },
 )
@@ -150,6 +151,10 @@ fun TimelineKind.label(): String = stringResource(
         TimelineKind.INVESTIGATION_REQUESTED -> Res.string.tl_investigation_requested
         TimelineKind.INVESTIGATION_RESULT -> Res.string.tl_investigation_result
         TimelineKind.PRESCRIPTION -> Res.string.tl_prescription
+        TimelineKind.ADMITTED -> Res.string.tl_admitted
+        TimelineKind.LEFT_HOSPITAL -> Res.string.tl_left_hospital
+        TimelineKind.OPERATION_REPORT -> Res.string.tl_operation_report
+        TimelineKind.DISCHARGE_SUMMARY -> Res.string.tl_discharge_summary
     },
 )
 
