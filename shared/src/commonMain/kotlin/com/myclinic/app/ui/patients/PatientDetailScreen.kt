@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.LocalHospital
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Medication
@@ -107,6 +108,7 @@ fun PatientDetailScreen(
     onOpenReferrals: () -> Unit,
     onOpenAccessLog: (patientId: String) -> Unit,
     onOpenFile: (Attachment) -> Unit,
+    onPayments: (patientId: String) -> Unit,
     viewModel: PatientDetailViewModel = koinViewModel(),
 ) {
     val exportState by viewModel.exportState.collectAsStateWithLifecycle()
@@ -212,6 +214,7 @@ fun PatientDetailScreen(
                                     onPrescribe = { onEdit(record.patient.id, RecordTable.PRESCRIPTIONS, null) },
                                     onAdmit = { onEdit(record.patient.id, RecordTable.HOSPITAL_ADMISSIONS, null) },
                                     onReport = { onEdit(record.patient.id, RecordTable.MEDICAL_REPORTS, null) },
+                                    onPayments = { onPayments(record.patient.id) },
                                     onConsult = { onConsult(record.patient.id) },
                                     onRefer = { onRefer(record.patient.id) },
                                     onOpenReferrals = onOpenReferrals,
@@ -388,6 +391,7 @@ private fun PatientActions(
     onPrescribe: () -> Unit,
     onAdmit: () -> Unit,
     onReport: () -> Unit,
+    onPayments: () -> Unit,
     onConsult: () -> Unit,
     onRefer: () -> Unit,
     onOpenReferrals: () -> Unit,
@@ -408,6 +412,8 @@ private fun PatientActions(
             leadingIcon = { Icon(Icons.Filled.Description, contentDescription = null) }, modifier = Modifier.heightIn(min = 48.dp))
         AssistChip(onClick = onAdmit, label = { Text(stringResource(Res.string.adm_add)) },
             leadingIcon = { Icon(Icons.Filled.LocalHospital, contentDescription = null) }, modifier = Modifier.heightIn(min = 48.dp))
+        AssistChip(onClick = onPayments, label = { Text(stringResource(Res.string.fee_title)) },
+            leadingIcon = { Icon(Icons.Filled.Payments, contentDescription = null) }, modifier = Modifier.heightIn(min = 48.dp))
         if (isOwner) {
             AssistChip(onClick = onConsult, label = { Text(stringResource(Res.string.ask_colleague)) },
                 leadingIcon = { Icon(Icons.Filled.Forum, contentDescription = null) }, modifier = Modifier.heightIn(min = 48.dp))
@@ -435,7 +441,13 @@ private fun PatientActions(
 }
 
 /** One line in a section card. */
-private data class EntryLine(val id: String, val title: String, val detail: String?)
+private data class EntryLine(
+    val id: String,
+    val title: String,
+    val detail: String?,
+    /** Shown large, bold and in red: why the patient is in hospital now. */
+    val highlight: String? = null,
+)
 
 /**
  * The record, section by section. [visibleSections] limits it to what a
@@ -461,7 +473,7 @@ internal fun RecordTab(
     val chronic = stringResource(Res.string.chronic)
     val cancelled = stringResource(Res.string.rx_cancelled)
 
-    val sections: List<Pair<RecordTable, List<EntryLine>>> = listOf(
+    val allSections: List<Pair<RecordTable, List<EntryLine>>> = listOf(
         RecordTable.APPOINTMENTS to record.appointments.map {
             EntryLine(it.id, formatDateTime(it.startsAt).orEmpty(),
                 listOfNotNull(VisitType.LABELS[it.visitType]?.get(lang), AppointmentStatus.LABELS[it.status]?.get(lang)).joinToString(" · "))
@@ -518,19 +530,23 @@ internal fun RecordTab(
                     if (files > 0) pluralStringResource(Res.plurals.file_count, files, files) else null,
                 ).joinToString(" — "))
         },
-        RecordTable.HOSPITAL_ADMISSIONS to record.admissions.map {
+        RecordTable.HOSPITAL_ADMISSIONS to record.admissions.sortedByDescending { it.isCurrent }.map {
             val days = it.days(Dates.today())?.let { n -> RxText.count(n, "days", lang) }
             EntryLine(it.id, it.hospital, listOfNotNull(
                 if (it.isCurrent) stringResource(Res.string.adm_since, formatDate(it.admittedOn).orEmpty())
                 else "${formatDate(it.admittedOn)} – ${formatDate(it.dischargedOn)}",
-                days, it.reason,
-            ).joinToString(" · "))
+                days, it.reason.takeIf { _ -> !it.isCurrent },
+            ).joinToString(" · "), highlight = it.reason?.takeIf { r -> it.isCurrent && r.isNotBlank() })
         },
         RecordTable.MEDICAL_REPORTS to record.reports.map {
             EntryLine(it.id, listOfNotNull(ReportKind.LABELS[it.kind]?.get(lang), it.summary.ifBlank { null }).joinToString(": "),
                 listOfNotNull(formatDate(it.issuedAt ?: it.createdAt), cancelled.takeIf { _ -> it.isCancelled }).joinToString(" · "))
         },
     )
+    // While the patient is in hospital, that comes first, right below the personal data.
+    val inHospital = record.admissions.any { it.isCurrent } && visible(RecordTable.HOSPITAL_ADMISSIONS)
+    val onTop = allSections.filter { inHospital && it.first == RecordTable.HOSPITAL_ADMISSIONS }
+    val sections = allSections - onTop.toSet()
     // Investigations go after the examination, before surgery.
     val beforeAll = sections.takeWhile { it.first != RecordTable.SURGICAL_CASES }
     val beforeInvestigations = beforeAll.filter { visible(it.first) }
@@ -538,6 +554,7 @@ internal fun RecordTab(
 
     LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (visible(RecordSection.IDENTIFIERS)) item { PersonalDataCard(record, editable, onEdit) }
+        items(onTop, key = { it.first.tableName }) { (table, lines) -> RecordSectionCard(record, table, lines, editable, onEdit) }
         items(beforeInvestigations, key = { it.first.tableName }) { (table, lines) ->
             RecordSectionCard(record, table, lines, editable, onEdit)
         }
@@ -760,6 +777,9 @@ private fun SectionCard(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
                     Text(line.title, style = MaterialTheme.typography.bodyLarge)
+                    line.highlight?.let {
+                        Text(it, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                    }
                     line.detail?.takeIf { it.isNotBlank() }?.let {
                         Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 4, overflow = TextOverflow.Ellipsis)

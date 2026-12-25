@@ -169,6 +169,18 @@ class PrescriptionLayoutTest {
     }
 
     @Test
+    fun `a receipt fits in every style and language`() {
+        val entry = com.myclinic.domain.fees.FeeEntry("e1234567-1", "p", paidOn = "2026-01-02", kind = "procedure", price = 1500, discount = 200, paid = 1000, method = "instapay")
+        PaperStyle.ALL.forEach { style ->
+            listOf("ar", "en").forEach {
+                val r = draw(com.myclinic.domain.fees.Receipt(entry, it, rx(style, 1).letterhead), "receipt-$style-$it")
+                assertNothingOverlaps(r)
+                assertEquals(1, r.pages)
+            }
+        }
+    }
+
+    @Test
     fun `very long operative notes continue on further pages without losing a word`() {
         val notes = (1..260).joinToString(" ") { "Demo sentence number $it is here." } + "\n" + "x".repeat(900)
         val r = draw(report(ReportKind.OPERATION, "en", PaperStyle.CLASSIC, notes), "report-long")

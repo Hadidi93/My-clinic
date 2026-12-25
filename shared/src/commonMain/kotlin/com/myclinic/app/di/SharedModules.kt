@@ -50,6 +50,13 @@ import com.myclinic.app.ui.appointments.RemindersViewModel
 import com.myclinic.app.ui.prescriptions.PrescriptionEditorViewModel
 import com.myclinic.app.ui.prescriptions.PrescriptionSetupViewModel
 import com.myclinic.app.ui.prescriptions.PrescriptionViewModel
+import com.myclinic.app.data.fees.FeeRepository
+import com.myclinic.app.data.fees.SupabaseFeeRepository
+import com.myclinic.app.ui.fees.FeeSettingsViewModel
+import com.myclinic.app.ui.fees.FeesViewModel
+import com.myclinic.app.ui.fees.PatientFeesViewModel
+import com.myclinic.app.ui.fees.PaymentViewModel
+import com.myclinic.app.ui.fees.ReceiptViewModel
 import com.myclinic.app.ui.reports.ReportEditorViewModel
 import com.myclinic.app.ui.profile.ChangePasswordViewModel
 import com.myclinic.app.ui.profile.DeleteAccountViewModel
@@ -110,6 +117,7 @@ val sharedDataModule = module {
     singleOf(::SupabaseFacilityRepository) { bind<FacilityRepository>() }
     singleOf(::SupabaseStaffRepository) { bind<StaffRepository>() }
     singleOf(::SupabaseSecretaryRepository) { bind<SecretaryRepository>() }
+    singleOf(::SupabaseFeeRepository) { bind<FeeRepository>() }
     singleOf(::SupabaseConsultRepository) { bind<ConsultRepository>() }
     singleOf(::SupabaseAuditRepository) { bind<AuditRepository>() }
     singleOf(::SupabaseNotificationRepository) { bind<NotificationRepository>() }
@@ -142,6 +150,11 @@ val viewModelModule = module {
     viewModelOf(::PrescriptionViewModel)
     viewModelOf(::ReportEditorViewModel)
     viewModelOf(::PrescriptionSetupViewModel)
+    viewModelOf(::FeesViewModel)
+    viewModelOf(::PaymentViewModel)
+    viewModelOf(::ReceiptViewModel)
+    viewModelOf(::FeeSettingsViewModel)
+    viewModelOf(::PatientFeesViewModel)
     viewModelOf(::InvestigationViewModel)
     viewModelOf(::FileViewerViewModel)
     viewModelOf(::AccessLogViewModel)

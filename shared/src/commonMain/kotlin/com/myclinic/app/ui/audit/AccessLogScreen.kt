@@ -182,6 +182,8 @@ private fun entryText(e: AuditEntry, showPatient: Boolean): String {
             "consults", "consult_messages" -> stringResource(Res.string.consults_title)
             "referrals" -> stringResource(Res.string.referrals_title)
             "doctors" -> stringResource(Res.string.audit_account)
+            "payments" -> stringResource(Res.string.fee_title)
+            "fee_settings", "patient_fees" -> stringResource(Res.string.fee_settings)
             "secretary_links" -> stringResource(Res.string.account_secretary)
             else -> e.tableName
         }

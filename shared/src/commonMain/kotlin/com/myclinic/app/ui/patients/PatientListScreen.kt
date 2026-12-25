@@ -3,6 +3,9 @@ package com.myclinic.app.ui.patients
 import com.myclinic.shared.resources.*
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material.icons.filled.LocalHospital
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -225,6 +228,14 @@ private fun PatientRow(summary: PatientSummary, onClick: () -> Unit) {
         headlineContent = { Text(p.fullName, style = MaterialTheme.typography.titleMedium) },
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                summary.inHospital?.let { hospital ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.background(MaterialTheme.colorScheme.error, MaterialTheme.shapes.small).padding(horizontal = 8.dp, vertical = 2.dp)) {
+                        Icon(Icons.Filled.LocalHospital, contentDescription = null, tint = MaterialTheme.colorScheme.onError, modifier = Modifier.size(16.dp))
+                        Text(stringResource(Res.string.adm_list_mark, hospital), color = MaterialTheme.colorScheme.onError,
+                            style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
                 val line = sexAgeLine(p.sex, summary.ageYears, p.fileNumber)
                 if (line.isNotEmpty()) Text(line)
                 p.primaryDiagnosis?.takeIf { it.isNotBlank() }?.let { Text(it, color = MaterialTheme.colorScheme.primary) }

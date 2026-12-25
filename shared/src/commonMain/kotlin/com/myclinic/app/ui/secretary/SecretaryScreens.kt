@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.myclinic.app.ui.appointments.BookingForm
 import com.myclinic.app.ui.appointments.DayPicker
+import com.myclinic.app.ui.appointments.PayButton
 import com.myclinic.app.ui.appointments.RemindButton
 import com.myclinic.app.ui.appointments.VisitCard
 import com.myclinic.app.ui.components.AppTextField
@@ -206,6 +207,8 @@ fun SecretaryDiaryScreen(
     onBook: (day: LocalDate) -> Unit,
     onChange: (day: LocalDate, appointmentId: String) -> Unit,
     onRemind: (day: LocalDate?, appointmentId: String?) -> Unit,
+    onPay: (com.myclinic.domain.appointment.Appointment) -> Unit,
+    onPayments: () -> Unit,
     viewModel: SecretaryDiaryViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -224,6 +227,7 @@ fun SecretaryDiaryScreen(
     ) {
         DayPicker(state.day, viewModel::onDay, viewModel::move)
         SecondaryButton(stringResource(Res.string.rem_tomorrow), { onRemind(null, null) })
+        SecondaryButton(stringResource(Res.string.fee_today_title), onPayments)
         ErrorMessage(state.error?.message())
         if (state.loading) {
             FullScreenLoading()
@@ -242,6 +246,7 @@ fun SecretaryDiaryScreen(
                 },
             ) {
                 RemindButton(item) { onRemind(state.day, item.appointment.id) }
+                PayButton(item) { onPay(item.appointment) }
                 if (viewModel.canCorrect(item.patient)) {
                     TextButton(onClick = { viewModel.startCorrection(item.patient) }, modifier = Modifier.heightIn(min = 48.dp)) {
                         Text(stringResource(Res.string.sec_correct))

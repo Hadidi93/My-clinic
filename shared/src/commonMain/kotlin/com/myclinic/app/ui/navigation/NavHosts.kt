@@ -38,7 +38,15 @@ import com.myclinic.domain.record.Attachment
 import com.myclinic.app.ui.patients.PatientDetailScreen
 import com.myclinic.app.ui.patients.PatientListScreen
 import com.myclinic.app.ui.prescriptions.PrescriptionEditorScreen
+import com.myclinic.app.ui.fees.FeeActions
+import com.myclinic.app.ui.fees.FeeSettingsScreen
+import com.myclinic.app.ui.fees.FeesScreen
+import com.myclinic.app.ui.fees.PatientFeesScreen
+import com.myclinic.app.ui.fees.PaymentScreen
+import com.myclinic.app.ui.fees.ReceiptScreen
 import com.myclinic.app.ui.reports.ReportEditorScreen
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
 import com.myclinic.app.ui.prescriptions.PrescriptionScreen
 import com.myclinic.app.ui.prescriptions.PrescriptionSetupScreen
 import com.myclinic.domain.record.DateFilter
@@ -121,6 +129,7 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                 onOpenNotifications = { nav.navigate(NotificationsRoute) },
                 onOpenActivityLog = { nav.navigate(AccessLogRoute(null)) },
                 onOpenDiary = { nav.navigate(DiaryRoute) },
+                onOpenPayments = { nav.navigate(FeesRoute(doctor.id)) },
             )
         }
         composable<ConsultsRoute> {
@@ -197,6 +206,7 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                 onOpenReferrals = { nav.navigate(ReferralsRoute) },
                 onOpenAccessLog = { nav.navigate(AccessLogRoute(it)) },
                 onOpenFile = { nav.navigate(it.viewerRoute()) },
+                onPayments = { nav.navigate(PatientFeesRoute(doctor.id, it)) },
             )
         }
         composable<DiaryRoute> {
@@ -206,6 +216,7 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                 onChange = { nav.navigate(BookAppointmentRoute(it.patientId, it.id)) },
                 onOpenPatient = { nav.navigate(PatientDetailRoute(it)) },
                 onRemind = { day, id -> nav.navigate(RemindersRoute(day = day?.toString(), appointmentId = id)) },
+                onPay = { nav.navigate(PaymentRoute(doctor.id, it.patientId, it.visitType, it.id)) },
             )
         }
         composable<RemindersRoute> { RemindersScreen(onBack = { nav.popBackStack() }) }
@@ -265,6 +276,11 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
                 onSecretaries = { nav.navigate(SecretariesRoute) },
             )
         }
+        paymentScreens(nav)
+        composable<PatientFeesRoute> { entry ->
+            PatientFeesScreen(onBack = { nav.popBackStack() }, feeActions(nav, entry.toRoute<PatientFeesRoute>().doctorId))
+        }
+        composable<FeeSettingsRoute> { FeeSettingsScreen(onBack = { nav.popBackStack() }) }
         composable<SecretariesRoute> { SecretariesScreen(onBack = { nav.popBackStack() }) }
         composable<ChangePasswordRoute> { ChangePasswordScreen(onBack = { nav.popBackStack() }) }
         composable<DeleteAccountRoute> { DeleteAccountScreen(onBack = { nav.popBackStack() }) }
@@ -341,9 +357,12 @@ fun SecretaryNavHost(secretary: Doctor, onSignOut: () -> Unit, openRequest: Stri
                 onBook = { day -> nav.navigate(SecretaryBookRoute(doctorId, day.toString())) },
                 onChange = { day, appointmentId -> nav.navigate(SecretaryBookRoute(doctorId, day.toString(), appointmentId)) },
                 onRemind = { day, id -> nav.navigate(RemindersRoute(doctorId, day?.toString(), id)) },
+                onPay = { nav.navigate(PaymentRoute(doctorId, it.patientId, it.visitType, it.id)) },
+                onPayments = { nav.navigate(FeesRoute(doctorId)) },
             )
         }
         composable<RemindersRoute> { RemindersScreen(onBack = { nav.popBackStack() }) }
+        paymentScreens(nav)
         composable<SecretaryBookRoute> { SecretaryBookScreen(onClose = { nav.popBackStack() }) }
         composable<ProfileRoute> {
             ProfileScreen(
@@ -355,6 +374,26 @@ fun SecretaryNavHost(secretary: Doctor, onSignOut: () -> Unit, openRequest: Stri
         composable<ChangePasswordRoute> { ChangePasswordScreen(onBack = { nav.popBackStack() }) }
         composable<DeleteAccountRoute> { DeleteAccountScreen(onBack = { nav.popBackStack() }) }
     }
+}
+
+private fun feeActions(nav: NavHostController, doctorId: String) = FeeActions(
+    onPay = { nav.navigate(PaymentRoute(doctorId, it)) },
+    onCorrect = { nav.navigate(PaymentRoute(doctorId, it.patientId, correctId = it.id)) },
+    onReceipt = { nav.navigate(ReceiptRoute(doctorId, it.patientId, it.id)) },
+    onPatient = { nav.navigate(PatientFeesRoute(doctorId, it)) },
+    onSettings = { nav.navigate(FeeSettingsRoute) },
+)
+
+/** Payments, for doctors and secretaries alike; the server decides what each sees. */
+private fun NavGraphBuilder.paymentScreens(nav: NavHostController) {
+    composable<FeesRoute> { entry -> FeesScreen(onBack = { nav.popBackStack() }, feeActions(nav, entry.toRoute<FeesRoute>().doctorId)) }
+    composable<PaymentRoute> { entry ->
+        val doctorId = entry.toRoute<PaymentRoute>().doctorId
+        PaymentScreen(onClose = { nav.popBackStack() }, onReceipt = {
+            nav.navigate(ReceiptRoute(doctorId, it.patientId, it.id)) { popUpTo<PaymentRoute> { inclusive = true } }
+        })
+    }
+    composable<ReceiptRoute> { ReceiptScreen(onBack = { nav.popBackStack() }) }
 }
 
 private fun Attachment.viewerRoute() = FileViewerRoute(storagePath, mimeType, caption ?: fileName)

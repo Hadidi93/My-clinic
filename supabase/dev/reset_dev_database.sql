@@ -29,6 +29,7 @@ drop policy if exists consult_files_insert on storage.objects;
 
 -- Tables (CASCADE also removes their policies, triggers and indexes)
 drop table if exists
+    public.payments, public.patient_fees, public.fee_settings,
     public.medical_reports, public.hospital_admissions,
     public.locked_patients, public.prescriptions, public.prescription_setup, public.secretary_links, public.appointments,
     public.notifications, public.device_tokens,
@@ -73,7 +74,11 @@ drop function if exists
     public.secretary_find_patients, public.secretary_add_patient, public.secretary_update_patient,
     public.secretary_book, public.secretary_change_appointment,
     public.doctors_erase_reminder, public.appointments_notify, public.secretary_mark_reminded,
-    public.medical_reports_guard
+    public.medical_reports_guard,
+    public.doctors_erase_payments, public.clinic_today, public.fee_role_is_doctor, public.check_prices, public.fee_prices,
+    public.fee_owed, public.payment_json, public.require_fee_patient, public.void_payment, public.fee_patient, public.fee_record,
+    public.fee_void, public.fee_entries, public.my_fee_balances, public.my_fee_settings, public.save_fee_settings,
+    public.save_patient_prices, public.fee_letterhead, public.log_fee_export
     cascade;
 
 -- Types

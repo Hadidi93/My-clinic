@@ -21,7 +21,9 @@ interface RecordPdfWriter {
     fun cleanUp()
 }
 
-/** Packs the research spreadsheets into one ZIP. */
+/** Packs the research spreadsheets into one ZIP; also writes a single spreadsheet. */
 interface ResearchZipWriter {
     suspend fun write(files: List<CsvFile>, today: LocalDate, title: String): ExportedFile
+    /** One spreadsheet on its own. */
+    suspend fun sheet(file: CsvFile, title: String): ExportedFile
 }

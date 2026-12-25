@@ -75,6 +75,7 @@ fun DiaryScreen(
     onChange: (Appointment) -> Unit,
     onOpenPatient: (String) -> Unit,
     onRemind: (day: LocalDate?, appointmentId: String?) -> Unit,
+    onPay: (Appointment) -> Unit,
     viewModel: DiaryViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -108,6 +109,7 @@ fun DiaryScreen(
                 onChange = { onChange(item.appointment) },
             ) {
                 RemindButton(item) { onRemind(state.day, item.appointment.id) }
+                PayButton(item) { onPay(item.appointment) }
                 TextButton(onClick = { onOpenPatient(item.patient.id) }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(Res.string.ap_open_patient))
                 }
@@ -129,6 +131,13 @@ fun DiaryScreen(
 internal fun RemindButton(item: DiaryItem, onClick: () -> Unit) {
     if (Diary.toRemind(listOf(item), Dates.now()).isEmpty()) return
     TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.rem_send)) }
+}
+
+/** Not for cancelled or missed visits. */
+@Composable
+internal fun PayButton(item: DiaryItem, onClick: () -> Unit) {
+    if (!item.appointment.takesTime) return
+    TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.fee_record)) }
 }
 
 /** The day being shown, with arrows to the days around it. */

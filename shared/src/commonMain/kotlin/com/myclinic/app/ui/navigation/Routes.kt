@@ -68,6 +68,20 @@ import kotlinx.serialization.Serializable
 /** The doctor's own secretaries and the requests waiting. */
 @Serializable object SecretariesRoute
 
+/** A doctor's payments; for their secretary only today's. */
+@Serializable data class FeesRoute(val doctorId: String)
+/** Recording a payment; [correctId]: the line being corrected. */
+@Serializable data class PaymentRoute(
+    val doctorId: String,
+    val patientId: String,
+    val visitType: String? = null,
+    val appointmentId: String? = null,
+    val correctId: String? = null,
+)
+@Serializable data class ReceiptRoute(val doctorId: String, val patientId: String, val entryId: String)
+@Serializable data class PatientFeesRoute(val doctorId: String, val patientId: String)
+@Serializable object FeeSettingsRoute
+
 // Secretaries
 @Serializable object SecretaryHomeRoute
 @Serializable object AskDoctorRoute

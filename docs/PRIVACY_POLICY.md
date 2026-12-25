@@ -48,7 +48,8 @@ Patient data is shared only:
   EU) and **Google Firebase Cloud Messaging** (delivering alerts, which contain
   no patient data);
 - with a **secretary the doctor has accepted**: only the name, age, sex, phone
-  and file number, and that doctor's appointments;
+  and file number, that doctor's appointments, today's payments and what a
+  patient owes;
 - with **WhatsApp**, when the doctor or secretary sends an appointment reminder
   from their own phone: the patient's phone number, the doctor's name and
   clinic, and the date and time. Never the reason for the visit;

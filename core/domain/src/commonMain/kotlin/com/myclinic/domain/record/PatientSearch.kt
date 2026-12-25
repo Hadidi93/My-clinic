@@ -17,6 +17,8 @@ data class PatientSummary(
     val allergies: List<String>,
     /** Diagnoses from all sections (primary diagnosis, conditions, surgical cases), for searching. */
     val diagnoses: List<String>,
+    /** The hospital the patient is admitted to now. */
+    val inHospital: String? = null,
 )
 
 enum class DateFilter { ALL, TODAY, LAST_7_DAYS, LAST_30_DAYS }
@@ -136,6 +138,7 @@ object PatientSummaries {
             lastActivity = dates.mapNotNull { Dates.localDate(it) }.maxOrNull(),
             allergies = record.allergies.map { it.allergen },
             diagnoses = record.conditions.map { it.name } + record.surgicalCases.map { it.diagnosis },
+            inHospital = record.admissions.firstOrNull { it.isCurrent }?.hospital,
         )
     }
 }

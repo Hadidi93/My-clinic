@@ -31,6 +31,7 @@ from (values
     (17, '20261226001700_appointments.sql',            to_regclass('public.appointments') is not null),
     (18, '20261227001800_secretaries.sql',             to_regclass('public.secretary_links') is not null),
     (19, '20261228001900_reminders.sql',               to_regprocedure('public.secretary_mark_reminded(uuid,uuid)') is not null),
-    (20, '20261229002000_admissions_and_reports.sql',  to_regclass('public.medical_reports') is not null)
+    (20, '20261229002000_admissions_and_reports.sql',  to_regclass('public.medical_reports') is not null),
+    (21, '20261230002100_payments.sql',                to_regclass('public.payments') is not null)
 ) as m (n, file, installed)
 order by m.n;

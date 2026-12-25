@@ -344,6 +344,18 @@ Consult screen.
    - Hospital names and report templates are private, in `prescription_setup`.
    - Deleting an account clears the printed heading of its reports. A surgeon's
      name typed inside a report stays, as part of the patient's record.
+16. **Fees and payments** (migration 21).
+   - `payments`, `fee_settings` and `patient_fees` belong to one doctor and are
+     closed to the app; the `fee_*` functions check who asks. Other doctors
+     never see them, not even co-managing ones.
+   - A line is never edited or deleted: a correction cancels it and adds a new
+     one (`replaces_id`) on the same day. Changes are in the activity log
+     without amounts.
+   - A secretary records payments, sees today's lines and what a patient owes,
+     and corrects only today's lines not written by the doctor. Changing a set
+     price or giving a discount needs `fee_settings.secretary_discounts`.
+   - "Today" is the day in Egypt (`clinic_today()`), not the phone's.
+   - Deleting an account erases its payments and prices.
 
 The same rules exist in Kotlin (`core/domain/.../permissions/`) so the app can
 hide buttons the server would refuse. **The server is the one that enforces

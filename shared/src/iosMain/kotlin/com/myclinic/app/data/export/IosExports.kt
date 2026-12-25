@@ -61,6 +61,14 @@ fun cleanUpExports() {
 
 /** iPhone research export: the CSV files in an uncompressed ZIP (UTF-8 mark so Excel shows Arabic). */
 class IosResearchZipWriter : ResearchZipWriter {
+    override suspend fun sheet(file: CsvFile, title: String): ExportedFile = withContext(Dispatchers.IO) {
+        cleanUpExports()
+        val path = "${exportsDir()}/${file.name}"
+        val bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
+        (bom + file.text.encodeToByteArray()).toNSData().writeToFile(path, atomically = true)
+        ExportedFile(path, "text/csv", title)
+    }
+
     override suspend fun write(files: List<CsvFile>, today: LocalDate, title: String): ExportedFile = withContext(Dispatchers.IO) {
         cleanUpExports()
         val bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())

@@ -138,7 +138,7 @@ fun DeleteAccountScreen(onBack: () -> Unit, viewModel: DeleteAccountViewModel = 
 
     AccountScaffold(stringResource(Res.string.delete_profile), onBack) {
         Text(stringResource(Res.string.delete_profile_intro), style = MaterialTheme.typography.bodyLarge)
-        listOf(Res.string.delete_profile_point_personal, Res.string.delete_profile_point_records, Res.string.delete_profile_point_log)
+        listOf(Res.string.delete_profile_point_personal, Res.string.delete_profile_point_records, Res.string.delete_profile_point_payments, Res.string.delete_profile_point_log)
             .forEach { Text("• " + stringResource(it), style = MaterialTheme.typography.bodyMedium) }
 
         val status = state.status

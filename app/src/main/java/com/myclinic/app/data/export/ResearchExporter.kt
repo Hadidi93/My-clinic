@@ -22,6 +22,13 @@ class ResearchExporter(
     override suspend fun write(files: List<CsvFile>, today: LocalDate, title: String): ExportedFile =
         ExportedFile(writeZip(files, today).absolutePath, "application/zip", title)
 
+    override suspend fun sheet(file: CsvFile, title: String): ExportedFile = withContext(Dispatchers.IO) {
+        dir.listFiles()?.forEach { it.delete() }
+        val out = File(dir, file.name)
+        out.writeBytes(UTF8_BOM + file.text.toByteArray(Charsets.UTF_8))
+        ExportedFile(out.absolutePath, "text/csv", title)
+    }
+
     private suspend fun writeZip(files: List<CsvFile>, today: LocalDate): File = withContext(Dispatchers.IO) {
         dir.listFiles()?.forEach { it.delete() }
         val zip = File(dir, "my-clinic-research-$today.zip")

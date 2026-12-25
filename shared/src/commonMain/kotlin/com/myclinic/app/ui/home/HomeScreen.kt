@@ -75,6 +75,7 @@ fun HomeScreen(
     onOpenNotifications: () -> Unit,
     onOpenActivityLog: () -> Unit,
     onOpenDiary: () -> Unit,
+    onOpenPayments: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -176,6 +177,7 @@ fun HomeScreen(
                         onClick = { onOpenPatients(DateFilter.ALL) },
                     )
                 }
+                item(span = { GridItemSpan(maxLineSpan) }) { SecondaryButton(stringResource(Res.string.fee_title), onOpenPayments) }
                 if (state.resultsToReview.isNotEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Text(stringResource(Res.string.home_results_to_review), style = MaterialTheme.typography.titleMedium,

@@ -88,6 +88,8 @@
       Until then, sign and stamp by hand, and do not use the app for controlled medicines
 - [ ] Reports: ask your hospital whether its own forms are required, and your lawyer whether the surgeon's name
       inside a report may stay after that doctor deletes their account
+- [ ] Payments: ask your accountant how long payment records must be kept (deleting an account erases them, so
+      export first) and whether you must issue official e-receipts; the app's receipt is not a tax invoice
 - [ ] WhatsApp reminders: ask your lawyer whether patients must agree first, because their number and
       the appointment pass through WhatsApp (outside Egypt). Ask patients and respect a "no"
 - [ ] Before using exports for research: ethics committee (IRB) approval and, where the law

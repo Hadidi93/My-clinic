@@ -3,6 +3,7 @@ package com.myclinic.app.data.prescription
 import androidx.compose.ui.graphics.ImageBitmap
 import com.myclinic.domain.prescription.Letterhead
 import com.myclinic.domain.prescription.LogoChoice
+import com.myclinic.domain.fees.Receipt
 import com.myclinic.domain.prescription.PaperDoc
 import com.myclinic.domain.prescription.PaperStyle
 import com.myclinic.domain.prescription.Prescription
@@ -73,6 +74,7 @@ object PrescriptionLayout {
         val blocks = when (doc) {
             is Prescription -> prescriptionBlocks(c, doc, simple, accent)
             is MedicalReport -> reportBlocks(c, doc, simple, accent)
+            is Receipt -> receiptBlocks(c, doc, simple, accent)
             else -> emptyList()
         }
 
@@ -90,8 +92,12 @@ object PrescriptionLayout {
                 c.text("ملغاة — CANCELLED", MARGIN, y, CONTENT_W, style)
                 y += c.textHeight("CANCELLED", CONTENT_W, style) + 6f
             }
-            if (doc is MedicalReport) {
-                val title = ReportKind.LABELS[doc.kind]?.get(doc.language).orEmpty()
+            val title = when (doc) {
+                is MedicalReport -> ReportKind.LABELS[doc.kind]?.get(doc.language)
+                is Receipt -> doc.title
+                else -> null
+            }
+            if (title != null) {
                 val style = PaperText(14f, bold = true, color = accent, align = PaperAlign.CENTER, rtl = ar)
                 c.text(title, MARGIN, y, CONTENT_W, style)
                 y += c.textHeight(title, CONTENT_W, style) + 8f
@@ -186,6 +192,23 @@ object PrescriptionLayout {
             }
         }
         return blocks
+    }
+
+    /** A receipt: label and amount on each line, then a note. */
+    private fun receiptBlocks(c: PaperCanvas, receipt: Receipt, simple: Boolean, accent: Long): List<Block> {
+        val ar = receipt.language == "ar"
+        val start = if (ar) PaperAlign.RIGHT else PaperAlign.LEFT
+        val label = PaperText(12f, bold = true, color = accent, align = start, rtl = ar)
+        val value = PaperText(12f, color = if (simple) BLACK else INK, align = start, rtl = ar)
+        val note = PaperText(9f, color = GREY, align = start, rtl = ar)
+        val labelW = 130f
+        val valueW = CONTENT_W - labelW - 6f
+        return receipt.lines.map { (name, text) ->
+            Block(maxOf(c.textHeight(name, labelW, label), c.textHeight(text, valueW, value)) + 9f) { y ->
+                c.text(name, if (ar) PAGE_W - MARGIN - labelW else MARGIN, y, labelW, label)
+                c.text(text, if (ar) MARGIN else MARGIN + labelW + 6f, y, valueW, value)
+            }
+        } + Block(c.textHeight(receipt.note, CONTENT_W, note) + 10f) { y -> c.text(receipt.note, MARGIN, y + 8f, CONTENT_W, note) }
     }
 
     /** One paragraph, under its [title] if it has one. It can continue on the next page, after a sentence where possible. */
