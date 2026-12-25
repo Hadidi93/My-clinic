@@ -1,5 +1,6 @@
 package com.myclinic.app.ui.home
 
+import com.myclinic.app.ui.components.SecureScreen
 import com.myclinic.shared.resources.*
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.clickable
@@ -85,150 +86,152 @@ fun HomeScreen(
         onPauseOrDispose { }
     }
     RequestNotificationPermission()
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.app_name)) },
-                actions = {
-                    if (doctor.isAdmin) {
-                        IconButton(onClick = onOpenAdmin) {
-                            BadgedBox(badge = { if (pendingApprovals > 0) Badge { Text(pendingApprovals.toString()) } }) {
-                                Icon(Icons.Filled.AdminPanelSettings, contentDescription = stringResource(Res.string.admin_approvals))
+    SecureScreen {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text(stringResource(Res.string.app_name)) },
+                    actions = {
+                        if (doctor.isAdmin) {
+                            IconButton(onClick = onOpenAdmin) {
+                                BadgedBox(badge = { if (pendingApprovals > 0) Badge { Text(pendingApprovals.toString()) } }) {
+                                    Icon(Icons.Filled.AdminPanelSettings, contentDescription = stringResource(Res.string.admin_approvals))
+                                }
+                            }
+                            IconButton(onClick = onOpenActivityLog) {
+                                Icon(Icons.Filled.History, contentDescription = stringResource(Res.string.activity_log_title))
                             }
                         }
-                        IconButton(onClick = onOpenActivityLog) {
-                            Icon(Icons.Filled.History, contentDescription = stringResource(Res.string.activity_log_title))
+                        IconButton(onClick = onOpenNotifications) {
+                            BadgedBox(badge = { if (state.unreadNotifications > 0) Badge { Text(state.unreadNotifications.toString()) } }) {
+                                Icon(Icons.Filled.Notifications, contentDescription = stringResource(Res.string.notifications_title))
+                            }
                         }
-                    }
-                    IconButton(onClick = onOpenNotifications) {
-                        BadgedBox(badge = { if (state.unreadNotifications > 0) Badge { Text(state.unreadNotifications.toString()) } }) {
-                            Icon(Icons.Filled.Notifications, contentDescription = stringResource(Res.string.notifications_title))
+                        IconButton(onClick = onOpenProfile) {
+                            Icon(Icons.Filled.AccountCircle, contentDescription = stringResource(Res.string.open_profile))
                         }
-                    }
-                    IconButton(onClick = onOpenProfile) {
-                        Icon(Icons.Filled.AccountCircle, contentDescription = stringResource(Res.string.open_profile))
-                    }
-                },
-            )
-        },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onQuickAdd,
-                icon = { Icon(Icons.Filled.PersonAdd, contentDescription = null) },
-                text = { Text(stringResource(Res.string.add_patient)) },
-            )
-        },
-    ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            SyncBanner(state.pendingChanges, state.failedChanges, state.offline, viewModel::discardFailedChanges)
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 160.dp),
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(
-                        text = stringResource(Res.string.home_greeting_doctor, doctor.nameWithoutTitle),
-                        style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                }
-                if (!doctor.isVerified) {
+                    },
+                )
+            },
+            floatingActionButton = {
+                ExtendedFloatingActionButton(
+                    onClick = onQuickAdd,
+                    icon = { Icon(Icons.Filled.PersonAdd, contentDescription = null) },
+                    text = { Text(stringResource(Res.string.add_patient)) },
+                )
+            },
+        ) { padding ->
+            Column(Modifier.fillMaxSize().padding(padding)) {
+                SyncBanner(state.pendingChanges, state.failedChanges, state.offline, viewModel::retryFailedChanges, viewModel::discardFailedChanges)
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = 160.dp),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        VerificationStatusCard(doctor.verificationStatus, doctor.verificationNote)
+                        Text(
+                            text = stringResource(Res.string.home_greeting_doctor, doctor.nameWithoutTitle),
+                            style = MaterialTheme.typography.headlineSmall,
+                            modifier = Modifier.semantics { heading() },
+                        )
                     }
-                }
-                item {
-                    DashboardCard(Icons.Filled.CalendarMonth, stringResource(Res.string.ap_title),
-                        value = state.todaysAppointments.toString(), subtitle = stringResource(Res.string.ap_today), onClick = onOpenDiary)
-                }
-                item {
-                    DashboardCard(Icons.Filled.People, stringResource(Res.string.home_today_patients),
-                        value = state.todaysPatients.toString(), onClick = { onOpenPatients(DateFilter.TODAY) })
-                }
-                item {
-                    DashboardCard(Icons.AutoMirrored.Filled.EventNote, stringResource(Res.string.home_upcoming_operations),
-                        value = state.upcomingOperations.size.toString(), onClick = null)
-                }
-                item {
-                    DashboardCard(Icons.Filled.Forum, stringResource(Res.string.home_consults),
-                        value = state.unreadConsults.toString(), subtitle = stringResource(Res.string.home_new_messages),
-                        onClick = onOpenConsults)
-                }
-                item {
-                    DashboardCard(Icons.Filled.SwapHoriz, stringResource(Res.string.referrals_title),
-                        value = state.unreadReferrals.toString(), subtitle = stringResource(Res.string.home_new_messages),
-                        onClick = onOpenReferrals)
-                }
-                item {
-                    DashboardCard(
-                        Icons.Filled.Science, stringResource(Res.string.home_results_to_review),
-                        value = state.investigations.awaitingReview.toString(),
-                        subtitle = pluralStringResource(Res.plurals.home_awaiting_results,
-                            state.investigations.awaitingResult, state.investigations.awaitingResult),
-                    )
-                }
+                    if (!doctor.isVerified) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            VerificationStatusCard(doctor.verificationStatus, doctor.verificationNote)
+                        }
+                    }
+                    item {
+                        DashboardCard(Icons.Filled.CalendarMonth, stringResource(Res.string.ap_title),
+                            value = state.todaysAppointments.toString(), subtitle = stringResource(Res.string.ap_today), onClick = onOpenDiary)
+                    }
+                    item {
+                        DashboardCard(Icons.Filled.People, stringResource(Res.string.home_today_patients),
+                            value = state.todaysPatients.toString(), onClick = { onOpenPatients(DateFilter.TODAY) })
+                    }
+                    item {
+                        DashboardCard(Icons.AutoMirrored.Filled.EventNote, stringResource(Res.string.home_upcoming_operations),
+                            value = state.upcomingOperations.size.toString(), onClick = null)
+                    }
+                    item {
+                        DashboardCard(Icons.Filled.Forum, stringResource(Res.string.home_consults),
+                            value = state.unreadConsults.toString(), subtitle = stringResource(Res.string.home_new_messages),
+                            onClick = onOpenConsults)
+                    }
+                    item {
+                        DashboardCard(Icons.Filled.SwapHoriz, stringResource(Res.string.referrals_title),
+                            value = state.unreadReferrals.toString(), subtitle = stringResource(Res.string.home_new_messages),
+                            onClick = onOpenReferrals)
+                    }
+                    item {
+                        DashboardCard(
+                            Icons.Filled.Science, stringResource(Res.string.home_results_to_review),
+                            value = state.investigations.awaitingReview.toString(),
+                            subtitle = pluralStringResource(Res.plurals.home_awaiting_results,
+                                state.investigations.awaitingResult, state.investigations.awaitingResult),
+                        )
+                    }
 
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    SecondaryButton(
-                        text = "${stringResource(Res.string.view_all_patients)} (${state.totalPatients})",
-                        onClick = { onOpenPatients(DateFilter.ALL) },
-                    )
-                }
-                item(span = { GridItemSpan(maxLineSpan) }) { SecondaryButton(stringResource(Res.string.fee_title), onOpenPayments) }
-                if (state.resultsToReview.isNotEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        Text(stringResource(Res.string.home_results_to_review), style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(top = 8.dp).semantics { heading() })
+                        SecondaryButton(
+                            text = "${stringResource(Res.string.view_all_patients)} (${state.totalPatients})",
+                            onClick = { onOpenPatients(DateFilter.ALL) },
+                        )
                     }
-                    items(state.resultsToReview, key = { it.request.id }, span = { GridItemSpan(maxLineSpan) }) { item ->
-                        Card(Modifier.fillMaxWidth().clickable { onOpenInvestigation(item.patient.id, item.request.id) }) {
-                            Column(Modifier.padding(16.dp).heightIn(min = 40.dp)) {
-                                Text(item.request.tests.joinToString(", "), style = MaterialTheme.typography.titleMedium)
-                                Text(item.patient.fullName, style = MaterialTheme.typography.bodyMedium)
-                                formatDateTime(item.request.resultedAt)?.let {
-                                    Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    item(span = { GridItemSpan(maxLineSpan) }) { SecondaryButton(stringResource(Res.string.fee_title), onOpenPayments) }
+                    if (state.resultsToReview.isNotEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Text(stringResource(Res.string.home_results_to_review), style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(top = 8.dp).semantics { heading() })
+                        }
+                        items(state.resultsToReview, key = { it.request.id }, span = { GridItemSpan(maxLineSpan) }) { item ->
+                            Card(Modifier.fillMaxWidth().clickable { onOpenInvestigation(item.patient.id, item.request.id) }) {
+                                Column(Modifier.padding(16.dp).heightIn(min = 40.dp)) {
+                                    Text(item.request.tests.joinToString(", "), style = MaterialTheme.typography.titleMedium)
+                                    Text(item.patient.fullName, style = MaterialTheme.typography.bodyMedium)
+                                    formatDateTime(item.request.resultedAt)?.let {
+                                        Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                    }
                                 }
                             }
                         }
                     }
-                }
-                if (state.inHospital.isNotEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        Text("${stringResource(Res.string.adm_now)} (${state.inHospital.size})", style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(top = 8.dp).semantics { heading() })
-                    }
-                    items(state.inHospital, key = { it.admission.id }, span = { GridItemSpan(maxLineSpan) }) { stay ->
-                        Card(Modifier.fillMaxWidth().clickable { onOpenPatient(stay.patient.id) }) {
-                            Column(Modifier.padding(16.dp).heightIn(min = 40.dp)) {
-                                Text(stringResource(Res.string.adm_since, formatDate(stay.admission.admittedOn).orEmpty()),
-                                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                                Text(stay.patient.fullName, style = MaterialTheme.typography.titleMedium)
-                                Text(listOfNotNull(stay.admission.hospital, stay.admission.reason?.takeIf { it.isNotBlank() }).joinToString(" · "),
-                                    style = MaterialTheme.typography.bodyMedium)
+                    if (state.inHospital.isNotEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Text("${stringResource(Res.string.adm_now)} (${state.inHospital.size})", style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(top = 8.dp).semantics { heading() })
+                        }
+                        items(state.inHospital, key = { it.admission.id }, span = { GridItemSpan(maxLineSpan) }) { stay ->
+                            Card(Modifier.fillMaxWidth().clickable { onOpenPatient(stay.patient.id) }) {
+                                Column(Modifier.padding(16.dp).heightIn(min = 40.dp)) {
+                                    Text(stringResource(Res.string.adm_since, formatDate(stay.admission.admittedOn).orEmpty()),
+                                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                                    Text(stay.patient.fullName, style = MaterialTheme.typography.titleMedium)
+                                    Text(listOfNotNull(stay.admission.hospital, stay.admission.reason?.takeIf { it.isNotBlank() }).joinToString(" · "),
+                                        style = MaterialTheme.typography.bodyMedium)
+                                }
                             }
                         }
                     }
-                }
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(stringResource(Res.string.home_upcoming_operations), style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(top = 8.dp).semantics { heading() })
-                }
-                if (!state.loading && state.upcomingOperations.isEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        Text(stringResource(Res.string.home_no_operations), style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(Res.string.home_upcoming_operations), style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(top = 8.dp).semantics { heading() })
                     }
-                }
-                items(state.upcomingOperations, key = { it.case.id }, span = { GridItemSpan(maxLineSpan) }) { op ->
-                    Card(Modifier.fillMaxWidth().clickable { onOpenPatient(op.patient.id) }) {
-                        Column(Modifier.padding(16.dp).heightIn(min = 40.dp)) {
-                            Text(formatDate(op.date.toString()).orEmpty(), style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary)
-                            Text(op.case.plannedOperation ?: op.case.diagnosis, style = MaterialTheme.typography.titleMedium)
-                            Text(op.patient.fullName, style = MaterialTheme.typography.bodyMedium)
+                    if (!state.loading && state.upcomingOperations.isEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Text(stringResource(Res.string.home_no_operations), style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    items(state.upcomingOperations, key = { it.case.id }, span = { GridItemSpan(maxLineSpan) }) { op ->
+                        Card(Modifier.fillMaxWidth().clickable { onOpenPatient(op.patient.id) }) {
+                            Column(Modifier.padding(16.dp).heightIn(min = 40.dp)) {
+                                Text(formatDate(op.date.toString()).orEmpty(), style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary)
+                                Text(op.case.plannedOperation ?: op.case.diagnosis, style = MaterialTheme.typography.titleMedium)
+                                Text(op.patient.fullName, style = MaterialTheme.typography.bodyMedium)
+                            }
                         }
                     }
                 }

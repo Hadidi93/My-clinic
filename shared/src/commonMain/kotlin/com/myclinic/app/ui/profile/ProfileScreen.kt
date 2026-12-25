@@ -1,5 +1,6 @@
 package com.myclinic.app.ui.profile
 
+import com.myclinic.app.ui.components.SecureScreen
 import com.myclinic.shared.resources.*
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.background
@@ -115,187 +116,189 @@ fun ProfileScreen(
         )
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (setupMode) Res.string.profile_setup_title else Res.string.profile_title)) },
-                navigationIcon = {
-                    if (onBack != null) {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+    SecureScreen {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text(stringResource(if (setupMode) Res.string.profile_setup_title else Res.string.profile_title)) },
+                    navigationIcon = {
+                        if (onBack != null) {
+                            IconButton(onClick = onBack) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+                            }
                         }
-                    }
-                },
-                actions = {
-                    IconButton(onClick = viewModel::requestSignOut) {
-                        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = stringResource(Res.string.sign_out))
-                    }
-                },
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbar) },
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 560.dp)
-                    .fillMaxWidth()
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                if (setupMode) Text(stringResource(Res.string.profile_setup_body), style = MaterialTheme.typography.bodyLarge)
-                if (!state.isSecretary) VerificationStatusCard(state.verificationStatus, state.verificationNote)
-
-                // Photo
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Avatar(url = state.photoUrl, loading = state.uploadingPhoto)
-                    SecondaryButton(
-                        text = stringResource(if (state.photoUrl == null) Res.string.add_photo else Res.string.change_photo),
-                        onClick = { pickPhoto() },
-                        enabled = !state.uploadingPhoto,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-
-                fun err(field: ProfileField) = state.showErrors && field in state.invalidFields
-
-                // Doctor, lab/radiology staff or secretary
-                Text(stringResource(Res.string.account_type), style = MaterialTheme.typography.titleMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AccountType.entries.forEach { type ->
-                        FilterChip(
-                            selected = state.accountType == type,
-                            onClick = { viewModel.onAccountTypeChange(type) },
-                            label = {
-                                Text(stringResource(when (type) {
-                                    AccountType.DOCTOR -> Res.string.account_doctor
-                                    AccountType.STAFF -> Res.string.account_staff
-                                    AccountType.SECRETARY -> Res.string.account_secretary
-                                }))
-                            },
-                            modifier = Modifier.heightIn(min = 48.dp),
-                        )
-                    }
-                }
-                Text(
-                    stringResource(when (state.accountType) {
-                        AccountType.DOCTOR -> Res.string.account_doctor_help
-                        AccountType.STAFF -> Res.string.account_staff_help
-                        AccountType.SECRETARY -> Res.string.account_secretary_help
-                    }),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (!setupMode && state.accountType != state.savedAccountType && !state.isSecretary) {
-                    MessageCard(title = stringResource(Res.string.account_type_change_warning))
-                }
-
-                AppTextField(
-                    value = state.fullName, onValueChange = viewModel::onFullNameChange,
-                    label = stringResource(Res.string.full_name),
-                    capitalization = KeyboardCapitalization.Words,
-                    error = if (err(ProfileField.FULL_NAME)) ProfileField.FULL_NAME.errorMessage() else null,
-                )
-                if (!state.isSecretary) AppTextField(
-                    value = state.specialty, onValueChange = viewModel::onSpecialtyChange,
-                    label = stringResource(if (state.isStaff) Res.string.job_title else Res.string.specialty),
-                    capitalization = KeyboardCapitalization.Words,
-                    error = if (err(ProfileField.SPECIALTY)) ProfileField.SPECIALTY.errorMessage() else null,
-                )
-                if (state.accountType == AccountType.DOCTOR) {
-                    SpecialtySuggestions(state.specialty, viewModel::onSpecialtyChange)
-                    GradeDropdown(state.grade, viewModel::onGradeChange)
-                    if (state.gradePending || (state.grade != null && state.grade != state.approvedGrade && state.verificationStatus == com.myclinic.domain.model.VerificationStatus.VERIFIED)) {
-                        Text(
-                            stringResource(Res.string.grade_pending,
-                                state.approvedGrade?.let { com.myclinic.domain.forms.Vocabulary.option(it).get(com.myclinic.app.ui.components.currentAppLanguage()) } ?: "—"),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                if (!state.isSecretary) AppTextField(
-                    value = state.hospital, onValueChange = viewModel::onHospitalChange,
-                    label = stringResource(Res.string.hospital),
-                    capitalization = KeyboardCapitalization.Words,
-                    error = if (err(ProfileField.HOSPITAL)) ProfileField.HOSPITAL.errorMessage() else null,
-                )
-                if (!state.isSecretary) AppTextField(
-                    value = state.licenseNumber, onValueChange = viewModel::onLicenseChange,
-                    label = stringResource(if (state.isStaff) Res.string.staff_id else Res.string.license_number),
-                    capitalization = KeyboardCapitalization.Characters,
-                    supportingText = if (!setupMode) stringResource(Res.string.license_change_warning) else null,
-                    error = if (err(ProfileField.LICENSE_NUMBER)) ProfileField.LICENSE_NUMBER.errorMessage() else null,
-                )
-                AppTextField(
-                    value = state.phone, onValueChange = viewModel::onPhoneChange,
-                    label = stringResource(Res.string.phone),
-                    keyboardType = KeyboardType.Phone,
-                    imeAction = ImeAction.Done,
-                    error = if (err(ProfileField.PHONE)) ProfileField.PHONE.errorMessage() else null,
-                )
-
-                if (state.isStaff) {
-                    FacilityPicker(
-                        label = stringResource(Res.string.your_department),
-                        selectedId = state.facilityId,
-                        facilities = state.facilities,
-                        requestKind = "",
-                        noneLabel = null,
-                        onSelect = viewModel::onFacilityChange,
-                        onAdd = viewModel::addFacility,
-                        error = if (state.showErrors && state.facilityMissing) stringResource(Res.string.department_required) else null,
-                    )
-                }
-
-                // Licence document
-                if (!state.isSecretary) {
-                    Text(stringResource(Res.string.license_document), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(if (state.isStaff) Res.string.staff_document_help else Res.string.license_document_help),
-                        style = MaterialTheme.typography.bodyMedium)
-                    if (state.hasLicenseDocument) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Text(stringResource(Res.string.license_document_uploaded))
+                    },
+                    actions = {
+                        IconButton(onClick = viewModel::requestSignOut) {
+                            Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = stringResource(Res.string.sign_out))
                         }
-                    }
-                    SecondaryButton(
-                        text = stringResource(
-                            if (state.hasLicenseDocument) Res.string.replace_license_document else Res.string.upload_license_document,
-                        ),
-                        onClick = { pickLicense() },
-                        enabled = !state.uploadingLicense,
-                    )
-                    if (state.uploadingLicense) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
-                }
-
-                Text(stringResource(Res.string.language), style = MaterialTheme.typography.titleMedium)
-                LanguageSwitch(
-                    selected = state.language,
-                    onSelect = {
-                        viewModel.onLanguageChange(it)
-                        setAppLanguage(it) // switches immediately; saved to the profile with Save
                     },
                 )
+            },
+            snackbarHost = { SnackbarHost(snackbar) },
+        ) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 560.dp)
+                        .fillMaxWidth()
+                        .imePadding()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    if (setupMode) Text(stringResource(Res.string.profile_setup_body), style = MaterialTheme.typography.bodyLarge)
+                    if (!state.isSecretary) VerificationStatusCard(state.verificationStatus, state.verificationNote)
 
-                ErrorMessage(state.error?.message())
-                PrimaryButton(text = stringResource(Res.string.save), onClick = viewModel::save, loading = state.saving)
+                    // Photo
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Avatar(url = state.photoUrl, loading = state.uploadingPhoto)
+                        SecondaryButton(
+                            text = stringResource(if (state.photoUrl == null) Res.string.add_photo else Res.string.change_photo),
+                            onClick = { pickPhoto() },
+                            enabled = !state.uploadingPhoto,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
 
-                if (onPrescriptionSetup != null) {
-                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                    Text(stringResource(Res.string.rx_title), style = MaterialTheme.typography.titleMedium)
-                    SecondaryButton(stringResource(Res.string.rx_setup_title), onClick = onPrescriptionSetup)
-                }
-                if (onSecretaries != null) {
-                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                    SecondaryButton(stringResource(Res.string.sec_mine), onClick = onSecretaries)
-                }
-                if (onChangePassword != null && onDeleteProfile != null) {
-                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                    Text(stringResource(Res.string.account_section), style = MaterialTheme.typography.titleMedium)
-                    SecondaryButton(stringResource(Res.string.change_password), onClick = onChangePassword)
-                    TextButton(onClick = onDeleteProfile, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                        Text(stringResource(Res.string.delete_profile), color = MaterialTheme.colorScheme.error)
+                    fun err(field: ProfileField) = state.showErrors && field in state.invalidFields
+
+                    // Doctor, lab/radiology staff or secretary
+                    Text(stringResource(Res.string.account_type), style = MaterialTheme.typography.titleMedium)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AccountType.entries.forEach { type ->
+                            FilterChip(
+                                selected = state.accountType == type,
+                                onClick = { viewModel.onAccountTypeChange(type) },
+                                label = {
+                                    Text(stringResource(when (type) {
+                                        AccountType.DOCTOR -> Res.string.account_doctor
+                                        AccountType.STAFF -> Res.string.account_staff
+                                        AccountType.SECRETARY -> Res.string.account_secretary
+                                    }))
+                                },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            )
+                        }
+                    }
+                    Text(
+                        stringResource(when (state.accountType) {
+                            AccountType.DOCTOR -> Res.string.account_doctor_help
+                            AccountType.STAFF -> Res.string.account_staff_help
+                            AccountType.SECRETARY -> Res.string.account_secretary_help
+                        }),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (!setupMode && state.accountType != state.savedAccountType && !state.isSecretary) {
+                        MessageCard(title = stringResource(Res.string.account_type_change_warning))
+                    }
+
+                    AppTextField(
+                        value = state.fullName, onValueChange = viewModel::onFullNameChange,
+                        label = stringResource(Res.string.full_name),
+                        capitalization = KeyboardCapitalization.Words,
+                        error = if (err(ProfileField.FULL_NAME)) ProfileField.FULL_NAME.errorMessage() else null,
+                    )
+                    if (!state.isSecretary) AppTextField(
+                        value = state.specialty, onValueChange = viewModel::onSpecialtyChange,
+                        label = stringResource(if (state.isStaff) Res.string.job_title else Res.string.specialty),
+                        capitalization = KeyboardCapitalization.Words,
+                        error = if (err(ProfileField.SPECIALTY)) ProfileField.SPECIALTY.errorMessage() else null,
+                    )
+                    if (state.accountType == AccountType.DOCTOR) {
+                        SpecialtySuggestions(state.specialty, viewModel::onSpecialtyChange)
+                        GradeDropdown(state.grade, viewModel::onGradeChange)
+                        if (state.gradePending || (state.grade != null && state.grade != state.approvedGrade && state.verificationStatus == com.myclinic.domain.model.VerificationStatus.VERIFIED)) {
+                            Text(
+                                stringResource(Res.string.grade_pending,
+                                    state.approvedGrade?.let { com.myclinic.domain.forms.Vocabulary.option(it).get(com.myclinic.app.ui.components.currentAppLanguage()) } ?: "—"),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    if (!state.isSecretary) AppTextField(
+                        value = state.hospital, onValueChange = viewModel::onHospitalChange,
+                        label = stringResource(Res.string.hospital),
+                        capitalization = KeyboardCapitalization.Words,
+                        error = if (err(ProfileField.HOSPITAL)) ProfileField.HOSPITAL.errorMessage() else null,
+                    )
+                    if (!state.isSecretary) AppTextField(
+                        value = state.licenseNumber, onValueChange = viewModel::onLicenseChange,
+                        label = stringResource(if (state.isStaff) Res.string.staff_id else Res.string.license_number),
+                        capitalization = KeyboardCapitalization.Characters,
+                        supportingText = if (!setupMode) stringResource(Res.string.license_change_warning) else null,
+                        error = if (err(ProfileField.LICENSE_NUMBER)) ProfileField.LICENSE_NUMBER.errorMessage() else null,
+                    )
+                    AppTextField(
+                        value = state.phone, onValueChange = viewModel::onPhoneChange,
+                        label = stringResource(Res.string.phone),
+                        keyboardType = KeyboardType.Phone,
+                        imeAction = ImeAction.Done,
+                        error = if (err(ProfileField.PHONE)) ProfileField.PHONE.errorMessage() else null,
+                    )
+
+                    if (state.isStaff) {
+                        FacilityPicker(
+                            label = stringResource(Res.string.your_department),
+                            selectedId = state.facilityId,
+                            facilities = state.facilities,
+                            requestKind = "",
+                            noneLabel = null,
+                            onSelect = viewModel::onFacilityChange,
+                            onAdd = viewModel::addFacility,
+                            error = if (state.showErrors && state.facilityMissing) stringResource(Res.string.department_required) else null,
+                        )
+                    }
+
+                    // Licence document
+                    if (!state.isSecretary) {
+                        Text(stringResource(Res.string.license_document), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(if (state.isStaff) Res.string.staff_document_help else Res.string.license_document_help),
+                            style = MaterialTheme.typography.bodyMedium)
+                        if (state.hasLicenseDocument) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(Res.string.license_document_uploaded))
+                            }
+                        }
+                        SecondaryButton(
+                            text = stringResource(
+                                if (state.hasLicenseDocument) Res.string.replace_license_document else Res.string.upload_license_document,
+                            ),
+                            onClick = { pickLicense() },
+                            enabled = !state.uploadingLicense,
+                        )
+                        if (state.uploadingLicense) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
+                    }
+
+                    Text(stringResource(Res.string.language), style = MaterialTheme.typography.titleMedium)
+                    LanguageSwitch(
+                        selected = state.language,
+                        onSelect = {
+                            viewModel.onLanguageChange(it)
+                            setAppLanguage(it) // switches immediately; saved to the profile with Save
+                        },
+                    )
+
+                    ErrorMessage(state.error?.message())
+                    PrimaryButton(text = stringResource(Res.string.save), onClick = viewModel::save, loading = state.saving)
+
+                    if (onPrescriptionSetup != null) {
+                        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                        Text(stringResource(Res.string.rx_title), style = MaterialTheme.typography.titleMedium)
+                        SecondaryButton(stringResource(Res.string.rx_setup_title), onClick = onPrescriptionSetup)
+                    }
+                    if (onSecretaries != null) {
+                        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                        SecondaryButton(stringResource(Res.string.sec_mine), onClick = onSecretaries)
+                    }
+                    if (onChangePassword != null && onDeleteProfile != null) {
+                        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                        Text(stringResource(Res.string.account_section), style = MaterialTheme.typography.titleMedium)
+                        SecondaryButton(stringResource(Res.string.change_password), onClick = onChangePassword)
+                        TextButton(onClick = onDeleteProfile, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                            Text(stringResource(Res.string.delete_profile), color = MaterialTheme.colorScheme.error)
+                        }
                     }
                 }
             }

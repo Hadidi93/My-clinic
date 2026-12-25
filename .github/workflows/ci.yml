@@ -13,6 +13,10 @@ on:
   # test app after changing the Supabase secrets.
   workflow_dispatch:
 
+# The jobs only read the code; they can't change the repository.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true

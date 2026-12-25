@@ -34,6 +34,8 @@ class PdfExporter(
     /** Removes earlier exports (called at start and before each export). */
     override fun cleanUp() {
         dir.listFiles()?.forEach { it.delete() }
+        // A camera photo is deleted once it is read; this removes one left by a crash (never one being taken now).
+        File(context.cacheDir, "camera").listFiles()?.forEach { if (it.lastModified() < System.currentTimeMillis() - 3_600_000) it.delete() }
     }
 
     override suspend fun write(doc: RecordDocument, doctorName: String, title: String, papers: List<ExportPaper>): ExportedFile =

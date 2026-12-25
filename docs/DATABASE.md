@@ -356,6 +356,12 @@ Consult screen.
      price or giving a discount needs `fee_settings.secretary_discounts`.
    - "Today" is the day in Egypt (`clinic_today()`), not the phone's.
    - Deleting an account erases its payments and prices.
+17. **Entries keep their identity** (migration 22). The patient, author and
+   creation date of an entry can't be changed, even by a doctor who may edit it.
+
+**Offline sync.** The app sends only the fields that were changed, so two doctors
+editing one entry don't undo each other's work. It downloads what is new since
+the last sync, plus the whole record of patients the doctor has just been given.
 
 The same rules exist in Kotlin (`core/domain/.../permissions/`) so the app can
 hide buttons the server would refuse. **The server is the one that enforces

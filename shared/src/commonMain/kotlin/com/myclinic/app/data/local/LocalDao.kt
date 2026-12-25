@@ -64,12 +64,25 @@ abstract class LocalDao {
     @Query("DELETE FROM pending_ops WHERE failed = 1")
     abstract suspend fun deleteFailedOps()
 
+    @Query("UPDATE pending_ops SET failed = 0, lastError = NULL WHERE failed = 1")
+    abstract suspend fun retryFailedOps()
+
+    @Query("SELECT DISTINCT patientId FROM pending_ops WHERE failed = 1")
+    abstract suspend fun failedPatientIds(): List<String>
+
+    /** Entries that never reached the server and no longer wait to: they must not look saved. */
+    @Query("DELETE FROM cached_rows WHERE onServer = 0 AND NOT EXISTS (SELECT 1 FROM pending_ops p WHERE p.tableName = cached_rows.tableName AND p.rowId = cached_rows.id)")
+    abstract suspend fun deleteUnsavedRows()
+
     // ---- meta ----
     @Query("SELECT value FROM sync_meta WHERE `key` = :key")
     abstract suspend fun meta(key: String): String?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun setMeta(meta: SyncMetaEntity)
+
+    @Query("DELETE FROM sync_meta WHERE `key` LIKE 'cursor:%'")
+    abstract suspend fun clearCursors()
 
     // ---- wipe ----
     @Query("DELETE FROM cached_rows")

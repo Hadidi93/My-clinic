@@ -84,7 +84,7 @@ fun AllergyBanner(
 
 /** Shows offline state, changes waiting to upload, and changes the server refused. */
 @Composable
-fun SyncBanner(pending: Int, failed: Int, offline: Boolean, onDiscardFailed: () -> Unit) {
+fun SyncBanner(pending: Int, failed: Int, offline: Boolean, onRetryFailed: () -> Unit, onDiscardFailed: () -> Unit) {
     if (failed > 0) {
         Surface(
             color = MaterialTheme.colorScheme.errorContainer,
@@ -95,8 +95,11 @@ fun SyncBanner(pending: Int, failed: Int, offline: Boolean, onDiscardFailed: () 
                 Column(Modifier.weight(1f)) {
                     Text(pluralStringResource(Res.plurals.sync_failed, failed, failed), style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(Res.string.sync_failed_body), style = MaterialTheme.typography.bodySmall)
+                    Row {
+                        TextButton(onClick = onRetryFailed) { Text(stringResource(Res.string.retry)) }
+                        TextButton(onClick = onDiscardFailed) { Text(stringResource(Res.string.discard_failed)) }
+                    }
                 }
-                TextButton(onClick = onDiscardFailed) { Text(stringResource(Res.string.discard_failed)) }
             }
         }
     }

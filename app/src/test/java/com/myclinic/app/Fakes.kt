@@ -158,6 +158,7 @@ class FakePatientRepository : com.myclinic.app.data.records.PatientRepository {
     override val syncStatus = MutableStateFlow(com.myclinic.app.data.sync.SyncStatus())
     val saved = mutableListOf<Pair<com.myclinic.domain.record.RecordTable, Map<String, String>>>()
     override suspend fun discardFailedChanges() = Unit
+    override suspend fun retryFailedChanges() = Unit
     override fun logView(patientId: String) = Unit
     override fun startSync() { syncStarted++ }
     override suspend fun unsyncedChangeCount() = unsynced

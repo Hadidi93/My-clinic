@@ -103,6 +103,10 @@ class HomeViewModel(
         viewModelScope.launch { notifications.refresh() }
     }
 
+    fun retryFailedChanges() {
+        viewModelScope.launch { repository.retryFailedChanges() }
+    }
+
     fun discardFailedChanges() {
         viewModelScope.launch { repository.discardFailedChanges() }
     }

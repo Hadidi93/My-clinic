@@ -24,6 +24,8 @@ object CrashReporter {
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             runCatching {
                 val trace = StringWriter().also { error.printStackTrace(PrintWriter(it)) }.toString()
+                    // Network errors repeat the request, with its address and login.
+                    .lineSequence().filterNot { l -> l.contains("Bearer ") || l.startsWith("URL:") || l.startsWith("Headers:") }.joinToString("\n")
                 File(appContext.filesDir, FILE).writeText(
                     buildString {
                         appendLine("My Clinic ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) crashed")

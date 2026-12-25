@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Which part of the app to show. */
 sealed interface RootState {
@@ -137,7 +138,7 @@ class RootViewModel(
     fun signOut() {
         viewModelScope.launch {
             // While still signed in: stop pushes to this phone for this account.
-            notificationRepository.unregisterDevice()
+            withTimeoutOrNull(5_000) { notificationRepository.unregisterDevice() } // may be offline
             authRepository.signOut()
         }
     }

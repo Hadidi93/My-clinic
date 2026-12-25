@@ -73,3 +73,9 @@ as $$
 $$;
 
 grant usage on schema public to anon, authenticated;
+
+-- Real Supabase projects give both roles every right on whatever is created in
+-- "public" later. Same here, so a missing "revoke" in a migration is noticed.
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant all on functions to anon, authenticated;
+alter default privileges in schema public grant all on sequences to anon, authenticated;

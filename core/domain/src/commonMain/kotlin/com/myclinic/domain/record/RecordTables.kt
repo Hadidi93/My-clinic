@@ -1,5 +1,8 @@
 package com.myclinic.domain.record
 
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonArray
 import com.myclinic.domain.appointment.Appointment
 import com.myclinic.domain.model.RecordSection
 import com.myclinic.domain.prescription.Prescription
@@ -52,7 +55,23 @@ enum class RecordTable(val tableName: String, val section: RecordSection) {
 val SERVER_MANAGED_COLUMNS = setOf("created_at", "updated_at")
 
 /** Removes server-managed columns before an upload. */
-fun JsonObject.forUpload(): JsonObject = JsonObject(filterKeys { it !in SERVER_MANAGED_COLUMNS })
+fun JsonObject.forUpload(): JsonObject = JsonObject(filterKeys { it !in SERVER_MANAGED_COLUMNS && it != CHANGED })
+
+/** In a waiting change: the names of the columns that were edited. Never uploaded. */
+private const val CHANGED = "_changed"
+
+/** Notes what differs from [before], so a colleague's edit of another field isn't undone. */
+fun JsonObject.notingChanges(before: JsonObject?): JsonObject {
+    if (before == null) return this
+    val changed = (keys + before.keys).filter { it !in SERVER_MANAGED_COLUMNS && (this[it] ?: JsonNull) != (before[it] ?: JsonNull) }
+    return JsonObject(this + (CHANGED to JsonArray(changed.map(::JsonPrimitive))))
+}
+
+/** Only the edited columns; everything if that wasn't noted. */
+fun JsonObject.onlyChanges(): JsonObject {
+    val changed = (this[CHANGED] as? JsonArray)?.map { (it as JsonPrimitive).content } ?: return forUpload()
+    return JsonObject(changed.associateWith { this[it] ?: JsonNull })
+}
 
 /** One cached row: which table it came from and its JSON as the server sends it. */
 data class CachedRow(val table: RecordTable, val json: JsonObject)

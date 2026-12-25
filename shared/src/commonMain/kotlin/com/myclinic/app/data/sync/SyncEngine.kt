@@ -8,9 +8,11 @@ import com.myclinic.app.data.prescription.PrescriptionSetupRepository
 import com.myclinic.domain.record.RecordJson
 import com.myclinic.domain.record.RecordTable
 import com.myclinic.domain.record.forUpload
+import com.myclinic.domain.record.onlyChanges
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.exceptions.HttpRequestException
+import io.github.jan.supabase.exceptions.RestException
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.ktor.client.plugins.HttpRequestTimeoutException
@@ -46,11 +48,14 @@ enum class SyncOutcome { SUCCESS, NOT_SIGNED_IN, NETWORK_ERROR, ERROR }
  * Keeps the encrypted offline copy in step with the server:
  *  1. PUSH  local changes (the outbox) in the order they were made.
  *  2. PULL  rows changed on the server since the last sync, page by page.
+ *     Patients this doctor was just given (shared or transferred) are fetched
+ *     whole: their older entries didn't change, so they wouldn't be noticed.
  *  3. PURGE patients this doctor can no longer edit (co-management ended,
  *           transferred away), so their data doesn't stay on the phone.
  *
  * Conflicts: if a row has an un-uploaded local change, the local version
- * wins until it is uploaded; otherwise the server version wins.
+ * wins until it is uploaded; otherwise the server version wins. Only the
+ * edited columns are uploaded.
  */
 class SyncEngine(
     private val supabase: SupabaseClient,
@@ -67,10 +72,16 @@ class SyncEngine(
         _status.update { it.copy(running = true) }
         try {
             ensureCacheBelongsTo(userId)
-            push()
+            val created = push()
             pushPrescriptionSetup()
+            val allowed = myPatientIds()
+            val complete = completePatients()
+            val given = if (complete == null) emptySet() else allowed - complete - created
+            if (complete == null) dao.clearCursors() // unknown: download everything once
+            val fetched = pullPatients(given)
             pull()
-            purge()
+            purge(allowed)
+            rememberComplete(if (fetched) allowed else allowed - given) // not fetched: tried again next time
             _status.update { it.copy(running = false, offline = false, lastSyncedAt = Clock.System.now()) }
             SyncOutcome.SUCCESS
         } catch (e: CancellationException) {
@@ -90,10 +101,12 @@ class SyncEngine(
         if (owner != userId) dao.setMeta(SyncMetaEntity(META_OWNER, userId))
     }
 
-    private suspend fun push() {
+    /** Returns the patients that were created by this. */
+    private suspend fun push(): Set<String> {
+        val created = mutableSetOf<String>()
         while (true) {
             val ops = dao.nextOps(50)
-            if (ops.isEmpty()) return
+            if (ops.isEmpty()) return created
             for (op in ops) {
                 val row = RecordJson.parseToJsonElement(op.json).jsonObject
                 val onServer = dao.getRow(op.tableName, op.rowId)?.onServer == true
@@ -102,13 +115,14 @@ class SyncEngine(
                     if (op.tableName == RecordTable.ATTACHMENTS.tableName) {
                         row.text("storage_path")?.let { files.uploadStaged(it) }
                     }
-                    if (onServer) update(op.tableName, op.rowId, row) else insertOrUpdate(op.tableName, op.rowId, row)
+                    if (onServer) update(op.tableName, op.rowId, row.onlyChanges()) else insertOrUpdate(op.tableName, op.rowId, row)
                     dao.deleteOp(op.opId)
                     dao.markOnServer(op.tableName, op.rowId)
+                    if (op.tableName == RecordTable.PATIENTS.tableName && !onServer) created += op.rowId
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    if (e.isNetworkError()) throw e
+                    if (e.isNetworkError() || e.isTemporary()) throw e // it stays in line
                     // The server refused this change (e.g. access was removed).
                     // Keep it aside and tell the user rather than retrying forever.
                     dao.markOpFailed(op.opId, e.message.orEmpty().take(300))
@@ -134,7 +148,7 @@ class SyncEngine(
         } catch (e: Exception) {
             // Already there (e.g. an earlier upload succeeded but the reply was lost).
             if (e.message.orEmpty().contains("23505") || e.message.orEmpty().contains("duplicate key")) {
-                update(table, id, row)
+                update(table, id, row.forUpload())
             } else {
                 throw e
             }
@@ -143,7 +157,57 @@ class SyncEngine(
 
     private suspend fun update(table: String, id: String, row: JsonObject) {
         val payload = JsonObject(row.filterKeys { it !in NOT_UPDATABLE })
-        supabase.from(table).update(payload) { filter { eq("id", id) } }
+        if (payload.isEmpty()) return
+        val updated = supabase.from(table).update(payload) {
+            select()
+            filter { eq("id", id) }
+        }
+        // Without access the server changes nothing and reports no error.
+        if ((RecordJson.parseToJsonElement(updated.data) as? JsonArray).isNullOrEmpty()) error("No access to this entry any more")
+    }
+
+    /** The whole record of these patients. False: the database is older than the app and can't do that yet. */
+    private suspend fun pullPatients(ids: Set<String>): Boolean {
+        for (some in ids.chunked(50)) {
+            for (table in RecordTable.entries) {
+                var since: String? = null
+                var afterId = ZERO_UUID
+                while (true) {
+                    val rows = try {
+                        pullPage(table, since, afterId, some)
+                    } catch (e: RestException) {
+                        if (e.message.orEmpty().contains("Could not find the function")) return false
+                        throw e
+                    }
+                    val last = rows?.lastOrNull() ?: break
+                    apply(table, rows)
+                    since = last.text("updated_at")
+                    afterId = last.text("id") ?: break
+                    if (rows.size < PAGE_SIZE) break
+                }
+            }
+        }
+        return true
+    }
+
+    /** Null: the database doesn't know this table yet (the app is newer); everything else must still sync. */
+    private suspend fun pullPage(table: RecordTable, since: String?, afterId: String, patients: List<String>? = null): List<JsonObject>? {
+        val result = try {
+            supabase.postgrest.rpc(
+                "sync_pull",
+                buildJsonObject {
+                    put("p_table", table.tableName)
+                    put("p_since", since)
+                    put("p_after_id", afterId)
+                    put("p_limit", PAGE_SIZE)
+                    if (patients != null) put("p_patients", JsonArray(patients.map(::JsonPrimitive)))
+                },
+            )
+        } catch (e: RestException) {
+            if (e.message.orEmpty().contains("Unknown table")) return null
+            throw e
+        }
+        return (RecordJson.parseToJsonElement(result.data) as? JsonArray).orEmpty().map { it.jsonObject }
     }
 
     private suspend fun pull() {
@@ -155,24 +219,7 @@ class SyncEngine(
             var afterId = ZERO_UUID
             var newest: String? = null
             while (true) {
-                val result = try {
-                    supabase.postgrest.rpc(
-                        "sync_pull",
-                        buildJsonObject {
-                            put("p_table", table.tableName)
-                            put("p_since", since)
-                            put("p_after_id", afterId)
-                            put("p_limit", PAGE_SIZE)
-                        },
-                    )
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // The app is newer than the database: everything else must still sync.
-                    if (e.message.orEmpty().contains("Unknown table")) break
-                    throw e
-                }
-                val rows = (RecordJson.parseToJsonElement(result.data) as? JsonArray).orEmpty().map { it.jsonObject }
+                val rows = pullPage(table, since, afterId) ?: break
                 apply(table, rows)
                 val last = rows.lastOrNull() ?: break
                 since = last.text("updated_at")
@@ -202,10 +249,26 @@ class SyncEngine(
         if (toStore.isNotEmpty()) dao.upsertRows(toStore)
     }
 
-    private suspend fun purge() {
-        val result = supabase.postgrest.rpc("my_patient_ids")
-        val allowed = (RecordJson.parseToJsonElement(result.data) as? JsonArray)
-            .orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.toSet()
+    private suspend fun myPatientIds(): Set<String> =
+        (RecordJson.parseToJsonElement(supabase.postgrest.rpc("my_patient_ids").data) as? JsonArray)
+            .orEmpty().mapNotNullTo(mutableSetOf()) { (it as? JsonPrimitive)?.contentOrNull }
+
+    /** The patients whose whole record is on this phone; null if never noted. */
+    private suspend fun completePatients(): Set<String>? =
+        dao.meta(META_COMPLETE)?.split(',')?.filterTo(mutableSetOf()) { it.isNotEmpty() }
+
+    private suspend fun rememberComplete(ids: Set<String>) = dao.setMeta(SyncMetaEntity(META_COMPLETE, ids.joinToString(",")))
+
+    /** Gives up the refused changes: the server's version of these patients is downloaded again. */
+    suspend fun discardFailed() = mutex.withLock {
+        val patients = dao.failedPatientIds().toSet()
+        dao.deleteFailedOps()
+        dao.deleteUnsavedRows()
+        completePatients()?.let { rememberComplete(it - patients) }
+        Unit
+    }
+
+    private suspend fun purge(allowed: Set<String>) {
         for (patientId in dao.syncedPatientIds()) {
             if (patientId !in allowed && dao.pendingOpsForPatient(patientId) == 0) {
                 dao.deletePatientRows(patientId)
@@ -222,12 +285,16 @@ class SyncEngine(
 
     private companion object {
         const val META_OWNER = "owner_user_id"
+        const val META_COMPLETE = "complete_patients"
         const val PAGE_SIZE = 500
         const val ZERO_UUID = "00000000-0000-0000-0000-000000000000"
         /** Columns never sent in an update (fixed at creation, or set by the server). */
         val NOT_UPDATABLE = setOf("id", "owner_id", "created_by", "created_at", "updated_at")
     }
 }
+
+/** The server is busy or restarting, or the login must be renewed: not a refusal. */
+fun Throwable.isTemporary(): Boolean = this is RestException && (statusCode >= 500 || statusCode in setOf(401, 408, 429))
 
 fun Throwable.isNetworkError(): Boolean =
     this is HttpRequestException || this is HttpRequestTimeoutException || this is IOException ||

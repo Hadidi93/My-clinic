@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -104,7 +105,14 @@ class SupabaseAuthRepository(
 
     override suspend fun signOut() {
         recoveryPending.value = false
-        runCatching { supabase.auth.signOut() }
+        try {
+            withTimeoutOrNull(8_000) { supabase.auth.signOut() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // No connection: the phone still signs out, below.
+        }
+        if (supabase.auth.currentSessionOrNull() != null) supabase.auth.clearSession()
     }
 
     override suspend fun onAccountDeleted() {

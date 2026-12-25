@@ -117,7 +117,7 @@ fun PatientListScreen(
             },
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding)) {
-                SyncBanner(state.pendingChanges, state.failedChanges, state.offline, viewModel::discardFailedChanges)
+                SyncBanner(state.pendingChanges, state.failedChanges, state.offline, viewModel::retryFailedChanges, viewModel::discardFailedChanges)
                 SearchField(state.query.text, viewModel::onQueryText)
                 StatusRow(state.query.status, viewModel::onStatus)
                 FilterRow(state.query.date, viewModel::onDateFilter, state.tagsInUse, state.query.tags, viewModel::onToggleTag)

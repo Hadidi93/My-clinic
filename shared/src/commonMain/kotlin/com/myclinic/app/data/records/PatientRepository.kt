@@ -17,6 +17,8 @@ import com.myclinic.domain.record.PatientRecord
 import com.myclinic.domain.record.PatientRecordAssembler
 import com.myclinic.domain.record.RecordJson
 import com.myclinic.domain.record.RecordTable
+import com.myclinic.domain.record.notingChanges
+import com.myclinic.app.data.export.RecordPdfWriter
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
@@ -80,6 +82,8 @@ interface PatientRepository {
     val failedChanges: Flow<Int>
     val syncStatus: Flow<SyncStatus>
     suspend fun discardFailedChanges()
+    /** Sends the refused changes again. */
+    suspend fun retryFailedChanges()
 
     /** Records in the audit log that this doctor opened the patient's record (when online). */
     fun logView(patientId: String)
@@ -101,6 +105,7 @@ class CachedPatientRepository(
     private val engine: SyncEngine,
     private val files: ClinicalFileStore,
     private val prescriptionSetup: PrescriptionSetupRepository,
+    private val exports: RecordPdfWriter,
 ) : PatientRepository {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -219,9 +224,10 @@ class CachedPatientRepository(
 
     private suspend fun write(table: RecordTable, id: String, patientId: String, row: JsonObject, onServer: Boolean) {
         val text = row.toString()
+        val change = row.notingChanges(dao.getRow(table.tableName, id)?.json?.let(::parse))
         dao.saveLocalChange(
             CachedRowEntity(table.tableName, id, patientId, text, row["updated_at"]?.toString()?.trim('"'), onServer),
-            PendingOpEntity(tableName = table.tableName, rowId = id, patientId = patientId, json = text,
+            PendingOpEntity(tableName = table.tableName, rowId = id, patientId = patientId, json = change.toString(),
                 createdAtMillis = Clock.System.now().toEpochMilliseconds()),
         )
         scheduler.requestSync()
@@ -230,7 +236,15 @@ class CachedPatientRepository(
     override val pendingChanges: Flow<Int> = dao.observePendingCount()
     override val failedChanges: Flow<Int> = dao.observeFailedCount()
     override val syncStatus: Flow<SyncStatus> = engine.status
-    override suspend fun discardFailedChanges() = dao.deleteFailedOps()
+    override suspend fun discardFailedChanges() {
+        engine.discardFailed()
+        scheduler.requestSync()
+    }
+
+    override suspend fun retryFailedChanges() {
+        dao.retryFailedOps()
+        scheduler.requestSync()
+    }
 
     override fun logView(patientId: String) {
         scope.launch {
@@ -256,6 +270,7 @@ class CachedPatientRepository(
     override suspend fun clearLocalData() {
         scheduler.cancelAll()
         engine.clearLocalData()
+        exports.cleanUp()
     }
 
     private fun parse(text: String): JsonObject? = runCatching { RecordJson.parseToJsonElement(text).jsonObject }.getOrNull()

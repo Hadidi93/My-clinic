@@ -190,5 +190,6 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.koin.test)
+    testImplementation(libs.ktor.client.mock)
     testImplementation(libs.koin.test.junit4)
 }

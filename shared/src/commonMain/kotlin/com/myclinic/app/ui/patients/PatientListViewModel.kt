@@ -92,6 +92,10 @@ class PatientListViewModel(
         if (startWithQuickAdd) openQuickAdd()
     }
 
+    fun retryFailedChanges() {
+        viewModelScope.launch { repository.retryFailedChanges() }
+    }
+
     fun discardFailedChanges() {
         viewModelScope.launch { repository.discardFailedChanges() }
     }
