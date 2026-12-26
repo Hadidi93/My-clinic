@@ -147,7 +147,7 @@ jobs:
           fi
           cd iosApp && xcodegen generate
           xcodebuild -project MyClinic.xcodeproj -scheme MyClinic -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build 2>&1 | tee ../build.log | grep -E "error:|warning: .*Swift|BUILD" || true
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build 2>&1 | tee ../build.log | grep -E "error:|warning: .*Swift|BUILD" || true
           test -d build/Build/Products/Debug-iphonesimulator/MyClinic.app
       - name: Launch the iPhone app in a simulator
         run: .github/scripts/ios-smoke-test.sh iosApp/build/Build/Products/Debug-iphonesimulator/MyClinic.app

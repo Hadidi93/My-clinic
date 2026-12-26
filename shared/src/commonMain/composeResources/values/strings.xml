@@ -833,4 +833,17 @@
     <string name="fee_special">Special prices for this patient</string>
     <string name="fee_special_help">Leave a price empty to use your usual one.</string>
     <string name="fee_now">Now: %1$s</string>
+    <string name="about_title">About the app</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_test">Test version</string>
+    <string name="about_test_help">For trying the app with made-up patients only. Do not enter real patients.</string>
+    <string name="about_support">Help and support</string>
+    <string name="about_support_help">If something goes wrong, copy these details and send them with your question. They show only the app version and your phone, nothing about you or your patients.</string>
+    <string name="about_copy">Copy details for support</string>
+    <string name="about_copied">Copied</string>
+    <string name="about_medical">Medical notice</string>
+    <string name="about_medical_text">This app helps you keep and share records. It does not diagnose or recommend treatment, and it does not replace your own medical judgement.</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="about_terms">Terms of use</string>
+    <string name="about_licences">Licences of the software used</string>
 </resources>

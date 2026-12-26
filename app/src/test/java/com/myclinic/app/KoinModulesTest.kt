@@ -19,7 +19,8 @@ class KoinModulesTest {
     @Test
     fun `every dependency can be created`() {
         module { includes(appModules) }.verify(
-            extraTypes = listOf(Context::class, SavedStateHandle::class, WorkerParameters::class),
+            extraTypes = listOf(Context::class, SavedStateHandle::class, WorkerParameters::class,
+                Boolean::class), // AppInfo: is this a test build
         )
     }
 }

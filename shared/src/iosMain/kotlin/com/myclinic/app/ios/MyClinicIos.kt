@@ -28,6 +28,7 @@ import com.myclinic.app.di.viewModelModule
 import com.myclinic.app.security.AppLockManager
 import com.myclinic.app.security.IosUptimeClock
 import com.myclinic.app.security.UptimeClock
+import com.myclinic.app.ui.about.AppInfo
 import com.myclinic.app.ui.files.FileRenderer
 import com.myclinic.app.ui.files.IosFileRenderer
 import com.myclinic.app.ui.root.MyClinicRoot
@@ -37,15 +38,27 @@ import org.koin.compose.KoinContext
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
+import platform.Foundation.NSBundle
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIApplicationDidEnterBackgroundNotification
+import platform.UIKit.UIDevice
 import platform.UIKit.UIViewController
+
+/** The version is "1.0" and the build number, as on Android. */
+@OptIn(kotlin.experimental.ExperimentalNativeApi::class)
+private fun appInfo(): AppInfo {
+    fun value(key: String) = NSBundle.mainBundle.objectForInfoDictionaryKey(key) as? String ?: "?"
+    val phone = UIDevice.currentDevice
+    return AppInfo("${value("CFBundleShortVersionString")}.${value("CFBundleVersion")}", kotlin.native.Platform.isDebugBinary,
+        "${phone.model}, ${phone.systemName} ${phone.systemVersion}")
+}
 
 /** iPhone's own pieces: Keychain login, protected files and database, foreground sync, Face ID lock. */
 private fun iosModule(config: AppConfig, secureStore: SecureStore) = module {
     single { config }
+    single { appInfo() }
     single { secureStore }
     single<SessionManager> { KeychainSessionManager(get()) }
     single<LocalDatabase> { IosLocalDatabase.open() }

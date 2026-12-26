@@ -11,6 +11,7 @@ import kotlinx.serialization.Serializable
 @Serializable object HomeRoute
 @Serializable object ProfileRoute
 @Serializable object ChangePasswordRoute
+@Serializable object AboutRoute
 @Serializable object DeleteAccountRoute
 @Serializable object AdminApprovalsRoute
 @Serializable data class PatientListRoute(val dateFilter: String = "ALL", val quickAdd: Boolean = false)

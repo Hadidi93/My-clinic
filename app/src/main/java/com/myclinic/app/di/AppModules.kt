@@ -22,6 +22,8 @@ import com.myclinic.app.data.sync.SyncWorker
 import com.myclinic.app.security.AndroidUptimeClock
 import com.myclinic.app.security.AppLockManager
 import com.myclinic.app.security.UptimeClock
+import android.os.Build
+import com.myclinic.app.ui.about.AppInfo
 import com.myclinic.app.ui.files.AndroidFileRenderer
 import com.myclinic.app.ui.files.FileRenderer
 import io.github.jan.supabase.auth.SessionManager
@@ -33,6 +35,7 @@ import org.koin.dsl.module
 /** Android's own pieces: Keystore-encrypted login and database, Firebase push, WorkManager sync, PDF writer. */
 val androidModule = module {
     single { AppConfig(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY) }
+    single { AppInfo(BuildConfig.VERSION_NAME, BuildConfig.DEBUG, "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}") }
     singleOf(::EncryptedSessionManager) { bind<SessionManager>() }
     single<LocalDatabase> { AndroidLocalDatabase.open(get()) }
     singleOf(::AndroidFileVault) { bind<StagedFileVault>() }

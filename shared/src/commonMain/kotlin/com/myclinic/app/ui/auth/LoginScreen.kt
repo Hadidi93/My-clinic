@@ -1,5 +1,6 @@
 package com.myclinic.app.ui.auth
 
+import com.myclinic.app.ui.about.VersionLine
 import com.myclinic.shared.resources.*
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -82,5 +83,6 @@ fun LoginScreen(
         TextButton(onClick = onCreateAccount, modifier = Modifier.fillMaxWidth().heightIn(min = TouchTarget)) {
             Text(stringResource(Res.string.no_account))
         }
+        VersionLine()
     }
 }

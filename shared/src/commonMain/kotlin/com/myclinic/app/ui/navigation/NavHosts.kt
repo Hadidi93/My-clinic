@@ -38,6 +38,7 @@ import com.myclinic.domain.record.Attachment
 import com.myclinic.app.ui.patients.PatientDetailScreen
 import com.myclinic.app.ui.patients.PatientListScreen
 import com.myclinic.app.ui.prescriptions.PrescriptionEditorScreen
+import com.myclinic.app.ui.about.AboutScreen
 import com.myclinic.app.ui.fees.FeeActions
 import com.myclinic.app.ui.fees.FeeSettingsScreen
 import com.myclinic.app.ui.fees.FeesScreen
@@ -271,6 +272,7 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
             ProfileScreen(
                 setupMode = false, onBack = { nav.popBackStack() }, onSignOut = onSignOut,
                 onChangePassword = { nav.navigate(ChangePasswordRoute) },
+                onAbout = { nav.navigate(AboutRoute) },
                 onDeleteProfile = { nav.navigate(DeleteAccountRoute) },
                 onPrescriptionSetup = { nav.navigate(PrescriptionSetupRoute) },
                 onSecretaries = { nav.navigate(SecretariesRoute) },
@@ -282,6 +284,7 @@ fun MainNavHost(doctor: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
         }
         composable<FeeSettingsRoute> { FeeSettingsScreen(onBack = { nav.popBackStack() }) }
         composable<SecretariesRoute> { SecretariesScreen(onBack = { nav.popBackStack() }) }
+        composable<AboutRoute> { AboutScreen(onBack = { nav.popBackStack() }) }
         composable<ChangePasswordRoute> { ChangePasswordScreen(onBack = { nav.popBackStack() }) }
         composable<DeleteAccountRoute> { DeleteAccountScreen(onBack = { nav.popBackStack() }) }
         composable<AdminApprovalsRoute> {
@@ -321,9 +324,11 @@ fun StaffNavHost(staff: Doctor, onSignOut: () -> Unit, openRequest: String?, onO
             ProfileScreen(
                 setupMode = false, onBack = { nav.popBackStack() }, onSignOut = onSignOut,
                 onChangePassword = { nav.navigate(ChangePasswordRoute) },
+                onAbout = { nav.navigate(AboutRoute) },
                 onDeleteProfile = { nav.navigate(DeleteAccountRoute) },
             )
         }
+        composable<AboutRoute> { AboutScreen(onBack = { nav.popBackStack() }) }
         composable<ChangePasswordRoute> { ChangePasswordScreen(onBack = { nav.popBackStack() }) }
         composable<DeleteAccountRoute> { DeleteAccountScreen(onBack = { nav.popBackStack() }) }
     }
@@ -368,9 +373,11 @@ fun SecretaryNavHost(secretary: Doctor, onSignOut: () -> Unit, openRequest: Stri
             ProfileScreen(
                 setupMode = false, onBack = { nav.popBackStack() }, onSignOut = onSignOut,
                 onChangePassword = { nav.navigate(ChangePasswordRoute) },
+                onAbout = { nav.navigate(AboutRoute) },
                 onDeleteProfile = { nav.navigate(DeleteAccountRoute) },
             )
         }
+        composable<AboutRoute> { AboutScreen(onBack = { nav.popBackStack() }) }
         composable<ChangePasswordRoute> { ChangePasswordScreen(onBack = { nav.popBackStack() }) }
         composable<DeleteAccountRoute> { DeleteAccountScreen(onBack = { nav.popBackStack() }) }
     }

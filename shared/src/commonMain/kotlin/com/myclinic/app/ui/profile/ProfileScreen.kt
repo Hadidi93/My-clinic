@@ -83,6 +83,7 @@ fun ProfileScreen(
     onDeleteProfile: (() -> Unit)? = null,
     onPrescriptionSetup: (() -> Unit)? = null,
     onSecretaries: (() -> Unit)? = null,
+    onAbout: (() -> Unit)? = null,
     viewModel: ProfileViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -299,6 +300,10 @@ fun ProfileScreen(
                         TextButton(onClick = onDeleteProfile, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                             Text(stringResource(Res.string.delete_profile), color = MaterialTheme.colorScheme.error)
                         }
+                    }
+                    if (onAbout != null) {
+                        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                        SecondaryButton(stringResource(Res.string.about_title), onClick = onAbout)
                     }
                 }
             }

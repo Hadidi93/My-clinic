@@ -873,4 +873,17 @@
     <string name="fee_special">أسعار خاصة لهذا المريض</string>
     <string name="fee_special_help">اترك الخانة فارغة لاستخدام سعرك المعتاد.</string>
     <string name="fee_now">الحالي: %1$s</string>
+    <string name="about_title">عن التطبيق</string>
+    <string name="about_version">الإصدار %1$s</string>
+    <string name="about_test">نسخة تجريبية</string>
+    <string name="about_test_help">لتجربة التطبيق بمرضى وهميين فقط. لا تُدخل بيانات مرضى حقيقيين.</string>
+    <string name="about_support">المساعدة والدعم</string>
+    <string name="about_support_help">إذا واجهت مشكلة، انسخ هذه التفاصيل وأرسلها مع سؤالك. تعرض إصدار التطبيق ونوع هاتفك فقط، ولا شيء عنك أو عن مرضاك.</string>
+    <string name="about_copy">نسخ التفاصيل للدعم</string>
+    <string name="about_copied">تم النسخ</string>
+    <string name="about_medical">تنبيه طبي</string>
+    <string name="about_medical_text">يساعدك هذا التطبيق على حفظ السجلات ومشاركتها. وهو لا يشخّص ولا يوصي بعلاج، ولا يغني عن حكمك الطبي.</string>
+    <string name="about_privacy">سياسة الخصوصية</string>
+    <string name="about_terms">شروط الاستخدام</string>
+    <string name="about_licences">تراخيص البرمجيات المستخدمة</string>
 </resources>
