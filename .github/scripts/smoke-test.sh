@@ -12,8 +12,23 @@ adb install -r "$APK"
 adb logcat -c
 fail=0
 
+# The emulator sometimes drops its connection. Wait for it, so that is never
+# taken for a crash of the app, nor an empty log for "no crash".
+connected() {
+  for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    [ "$(adb get-state 2>/dev/null)" = device ] && return
+    echo "The emulator is not connected; trying again"
+    adb reconnect offline > /dev/null 2>&1
+    sleep 5
+  done
+  echo "::error::Lost the connection to the emulator ($1): this says nothing about the app"
+  exit 1
+}
+
 check_crash() {
+  connected "$1"
   adb logcat -d > logcat.txt
+  if ! [ -s logcat.txt ]; then echo "::error::The device log could not be read ($1)"; exit 1; fi
   if grep -q "FATAL EXCEPTION" logcat.txt; then
     echo "::error::The app crashed ($1)"
     grep -A 60 "FATAL EXCEPTION" logcat.txt | head -120

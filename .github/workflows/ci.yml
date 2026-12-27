@@ -228,6 +228,9 @@ jobs:
           api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
+          # Android 16 needs more than the small default phone, or it drops its connection.
+          cores: 4
+          ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           # The test build, then the shrunk/obfuscated release build (catches missing keep rules).
