@@ -32,6 +32,9 @@ junit = "4.13.2"
 androidxTestRunner = "1.6.2"
 
 [libraries]
+# Draws the real screens without a phone, for the store pictures (tests only)
+robolectric = { module = "org.robolectric:robolectric", version = "4.16" }
+compose-ui-test = { module = "androidx.compose.ui:ui-test-junit4" }
 androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "lifecycle" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }

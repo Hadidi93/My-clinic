@@ -7,6 +7,12 @@ identity check, and the privacy policy (docs/PRIVACY_POLICY.md) reviewed.
 > ⚠️ Real patient data only after the legal steps in docs/COMPLIANCE.md and
 > the production Supabase project (section 6 below) are done.
 
+> ⛔ **Before the first upload:** since 31 August 2026 Google only accepts new
+> apps made for **Android 16** (API level 36). The app is still made for
+> Android 15 (`targetSdk = 35`); that update has to come first.
+
+Texts and pictures for the store page are in the `store` folder.
+
 ## 1. Create your upload key (once, on your laptop)
 
 The upload key proves that new versions really come from you. Keep it and its
@@ -38,11 +44,16 @@ it, but that takes days.
 
 ## 2. Google Play developer account
 
-1. <https://play.google.com/console> → sign up. Choose **Personal** (your name)
-   or **Organisation** (needs a D-U-N-S number for a company/clinic).
+1. <https://play.google.com/console> → sign up. Choose **Organisation**:
+   Google's [Play Console requirements](https://support.google.com/googleplay/android-developer/answer/10788890)
+   list health apps, "such as Medical apps", among those that need one. It needs a
+   registered business (clinic or company) and its free **D-U-N-S number** from
+   Dun & Bradstreet; name and address must match exactly. Read that page before
+   you pay: the account type is hard to change afterwards.
 2. Pay the US$25 fee, complete identity verification (can take a few days).
-3. New personal accounts must run a **closed test with at least 12 testers for
-   14 days** before they can publish publicly. That suits us: colleagues test first.
+3. *Personal* accounts must run a **closed test with at least 12 testers for
+   14 days** before they can publish publicly. For organisations this is not
+   required, but a closed test with colleagues first is still wise.
 
 ## 3. Create the app
 
@@ -53,16 +64,26 @@ it, but that takes days.
      a page with Google Sites (sites.google.com), paste docs/PRIVACY_POLICY.md,
      publish, copy the link.
    - **App access:** "All or some functionality is restricted" → add a demo
-     doctor account (email + password) for Google's reviewers, with fake patients only.
+     doctor account (email + password, already approved by an administrator) for
+     Google's reviewers, with fake patients only.
    - **Ads:** No ads.
    - **Content rating:** questionnaire → category *Reference, News or Educational*
      / *Utility*; answer "No" to violence etc. Result: Everyone/3+.
    - **Target audience:** 18 and over.
-   - **Health apps:** declare *Medical: clinical / patient records*. Say it is
-     for licensed healthcare professionals and is not a medical device.
+   - **Health apps:** under *Medical*, tick **Healthcare Services and Management**
+     (health records, appointments, billing). Not a regulated medical device; the
+     required sentence about that is at the top of the store description.
    - **Data safety:** use the answers in section 5.
-3. **Store listing:** short description, full description, app icon (512×512),
-   feature graphic (1024×500), at least 2 phone screenshots (use fake patients only).
+3. **Store listing**, category *Medical*. Copy from the `store` folder:
+   | Field | English | Arabic (*Manage translations → Arabic*) |
+   |---|---|---|
+   | App name | `title-en.txt` | `title-ar.txt` |
+   | Short description | `short-en.txt` | `short-ar.txt` |
+   | Full description | `full-en.txt` | `full-ar.txt` |
+   | App icon, feature graphic, phone screenshots | `pictures/en` | `pictures/ar` |
+
+   The screenshots are the app's real screens with invented patients. To make them
+   again after a change: `./gradlew -Pstore :app:testDebugUnitTest --tests '*StorePictures*'`
 
 ## 4. Closed testing
 
@@ -79,14 +100,16 @@ it, but that takes days.
 |---|---|
 | Does the app collect or share user data? | **Yes, collects.** No sharing with third parties (processors acting for you don't count as sharing) |
 | Encrypted in transit? | **Yes** |
-| Can users request deletion? | **Yes** (in the app: Profile → Delete my profile, and by email; medical records may be kept as law requires: explain in the policy). Google also asks for a **web link**: add a "Delete your account" page with your contact email next to the privacy policy |
-| Personal info: name, email, phone, other (licence/staff number) | Collected · required · *Account management*, *App functionality* |
+| Can users request deletion? | **Yes** (in the app: Profile → Delete my profile, and by email; medical records may be kept as law requires: explain in the policy). Google also asks for a **web link**: publish `store/delete-account-page.md` next to the privacy policy |
+| Personal info: name, email, phone, user IDs, other (licence/staff number) | Collected · required · *Account management*, *App functionality* |
+| Personal info: address, other (date of birth, national ID, sex) of patients | Collected · optional · *App functionality* |
+| Financial info → Other financial info (visit prices, amounts paid and owed; no card or bank details) | Collected · optional · *App functionality* |
 | Photos | Collected · optional · *App functionality* (licence photo, clinical photos) |
 | Files and docs | Collected · optional · *App functionality* (PDF results) |
 | Health and fitness → Health info | Collected · required · *App functionality* |
 | App activity → Other actions (access log) | Collected · required · *Fraud prevention, security* |
 | Device IDs (push address) | Collected · optional · *App functionality* |
-| Location, contacts, financial info, messages (SMS/email), web history, audio | **Not collected** |
+| Location, contacts, payment cards or bank details, messages (SMS/email), web history, audio | **Not collected** |
 | Analytics / advertising | **None** |
 
 ## 6. Before real patients: production setup

@@ -129,6 +129,11 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // Only for the store pictures: ./gradlew :app:testDebugUnitTest --tests '*StorePictures*' -Pstore
+        if (project.hasProperty("store")) {
+            unitTests.isIncludeAndroidResources = true
+            unitTests.all { it.systemProperty("store", rootProject.file("store/pictures").path); it.maxHeapSize = "3g" }
+        }
     }
 }
 
@@ -192,4 +197,7 @@ dependencies {
     testImplementation(libs.koin.test)
     testImplementation(libs.ktor.client.mock)
     testImplementation(libs.koin.test.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test)
 }

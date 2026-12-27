@@ -30,9 +30,16 @@ class AndroidPaperPdfWriter(private val context: Context) : PaperPdfWriter {
     override suspend fun render(draw: (PaperCanvas) -> Unit): ByteArray = withContext(Dispatchers.Default) {
         val pdf = PdfDocument()
         try {
-            val pages = Pages(pdf)
-            draw(pages)
-            pages.finish()
+            var page: PdfDocument.Page? = null
+            var number = 0
+            draw(AndroidPaperCanvas {
+                page?.let(pdf::finishPage)
+                number++
+                pdf.startPage(
+                    PdfDocument.PageInfo.Builder(PrescriptionLayout.PAGE_W.toInt(), PrescriptionLayout.PAGE_H.toInt(), number).create(),
+                ).also { page = it }.canvas
+            })
+            page?.let(pdf::finishPage)
             ByteArrayOutputStream().also { pdf.writeTo(it) }.toByteArray()
         } finally {
             pdf.close()
@@ -45,63 +52,53 @@ class AndroidPaperPdfWriter(private val context: Context) : PaperPdfWriter {
         file.writeBytes(bytes)
         ExportedFile(file.absolutePath, "application/pdf", title)
     }
+}
 
-    private class Pages(private val pdf: PdfDocument) : PaperCanvas {
-        private var page: PdfDocument.Page? = null
-        private var number = 0
-        private val canvas: Canvas get() = checkNotNull(page).canvas
+/** Draws a paper on Android canvases; [startPage] gives the canvas of each new page. */
+internal class AndroidPaperCanvas(private val startPage: () -> Canvas) : PaperCanvas {
+    private lateinit var canvas: Canvas
 
-        fun finish() {
-            page?.let(pdf::finishPage)
-            page = null
+    override fun newPage() {
+        canvas = startPage()
+    }
+
+    private fun layout(text: String, width: Float, style: PaperText): StaticLayout {
+        val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
+            textSize = style.size
+            color = style.color.toInt()
+            typeface = if (style.bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         }
-
-        override fun newPage() {
-            finish()
-            number++
-            page = pdf.startPage(
-                PdfDocument.PageInfo.Builder(PrescriptionLayout.PAGE_W.toInt(), PrescriptionLayout.PAGE_H.toInt(), number).create(),
-            )
+        // NORMAL is the side the text starts on: right for Arabic.
+        val align = when (style.align) {
+            PaperAlign.CENTER -> Layout.Alignment.ALIGN_CENTER
+            PaperAlign.LEFT -> if (style.rtl) Layout.Alignment.ALIGN_OPPOSITE else Layout.Alignment.ALIGN_NORMAL
+            PaperAlign.RIGHT -> if (style.rtl) Layout.Alignment.ALIGN_NORMAL else Layout.Alignment.ALIGN_OPPOSITE
         }
+        return StaticLayout.Builder.obtain(text, 0, text.length, paint, ceil(width).toInt())
+            .setAlignment(align)
+            .setTextDirection(if (style.rtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
+            .build()
+    }
 
-        private fun layout(text: String, width: Float, style: PaperText): StaticLayout {
-            val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
-                textSize = style.size
-                color = style.color.toInt()
-                typeface = if (style.bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            }
-            // NORMAL is the side the text starts on: right for Arabic.
-            val align = when (style.align) {
-                PaperAlign.CENTER -> Layout.Alignment.ALIGN_CENTER
-                PaperAlign.LEFT -> if (style.rtl) Layout.Alignment.ALIGN_OPPOSITE else Layout.Alignment.ALIGN_NORMAL
-                PaperAlign.RIGHT -> if (style.rtl) Layout.Alignment.ALIGN_NORMAL else Layout.Alignment.ALIGN_OPPOSITE
-            }
-            return StaticLayout.Builder.obtain(text, 0, text.length, paint, ceil(width).toInt())
-                .setAlignment(align)
-                .setTextDirection(if (style.rtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
-                .build()
-        }
+    override fun textHeight(text: String, width: Float, style: PaperText): Float = layout(text, width, style).height.toFloat()
 
-        override fun textHeight(text: String, width: Float, style: PaperText): Float = layout(text, width, style).height.toFloat()
+    override fun text(text: String, x: Float, y: Float, width: Float, style: PaperText) {
+        canvas.save()
+        canvas.translate(x, y)
+        layout(text, width, style).draw(canvas)
+        canvas.restore()
+    }
 
-        override fun text(text: String, x: Float, y: Float, width: Float, style: PaperText) {
-            canvas.save()
-            canvas.translate(x, y)
-            layout(text, width, style).draw(canvas)
-            canvas.restore()
-        }
+    override fun rect(x: Float, y: Float, width: Float, height: Float, color: Long) {
+        canvas.drawRect(x, y, x + width, y + height, Paint().apply { this.color = color.toInt() })
+    }
 
-        override fun rect(x: Float, y: Float, width: Float, height: Float, color: Long) {
-            canvas.drawRect(x, y, x + width, y + height, Paint().apply { this.color = color.toInt() })
-        }
+    override fun line(x1: Float, y1: Float, x2: Float, y2: Float, thickness: Float, color: Long) {
+        canvas.drawLine(x1, y1, x2, y2, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color.toInt(); strokeWidth = thickness })
+    }
 
-        override fun line(x1: Float, y1: Float, x2: Float, y2: Float, thickness: Float, color: Long) {
-            canvas.drawLine(x1, y1, x2, y2, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color.toInt(); strokeWidth = thickness })
-        }
-
-        override fun image(image: ImageBitmap, x: Float, y: Float, width: Float, height: Float) {
-            canvas.drawBitmap(image.asAndroidBitmap(), null, RectF(x, y, x + width, y + height),
-                Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
-        }
+    override fun image(image: ImageBitmap, x: Float, y: Float, width: Float, height: Float) {
+        canvas.drawBitmap(image.asAndroidBitmap(), null, RectF(x, y, x + width, y + height),
+            Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
     }
 }
