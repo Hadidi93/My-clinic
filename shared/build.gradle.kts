@@ -102,7 +102,7 @@ dependencies {
 
 android {
     namespace = "com.myclinic.shared"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig { minSdk = 29 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

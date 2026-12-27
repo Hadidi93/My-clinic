@@ -2,7 +2,8 @@
 # Installs the debug APK on the emulator and checks that:
 #   1. the app starts and keeps running;
 #   2. opening email links (expired, and with an unusable sign-in code) never
-#      crashes it and shows the right message on the sign-in screen.
+#      crashes it and shows the right message on the sign-in screen;
+#   3. the back button goes back one screen.
 # The full device log, screen text and a screenshot are saved for diagnosis.
 set -uo pipefail
 APK=$(ls "${1:-app-apk}"/*.apk | head -1)
@@ -50,6 +51,32 @@ sleep 12
 check_crash "link with bad code"
 if screen_has "Your email is verified"; then echo "OK: 'email verified, please sign in' shown."; else
   echo "::error::'Email verified' message not shown"; fail=1; fi
+
+echo "== 4. Back button: from 'create account' back to signing in, not out of the app"
+SIGN_UP="New here? Create an account"
+# The text may be below the edge of a small screen.
+screen_has "$SIGN_UP" || { adb shell input swipe 500 1200 500 400 300; sleep 2; }
+if screen_has "$SIGN_UP"; then
+  read -r X Y < <(python3 - "$SIGN_UP" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+for n in ET.parse("ui.xml").iter("node"):
+    if n.get("text") == sys.argv[1]:
+        a, b, c, d = map(int, re.findall(r"\d+", n.get("bounds")))
+        print((a + c) // 2, (b + d) // 2)
+        break
+PY
+)
+  adb shell input tap "$X" "$Y"
+  sleep 5
+  if screen_has "$SIGN_UP"; then echo "::error::'Create account' did not open"; fail=1; fi
+  adb shell input keyevent KEYCODE_BACK
+  sleep 5
+  check_crash "back button"
+  if screen_has "$SIGN_UP"; then echo "OK: back returned to signing in."; else
+    echo "::error::Back did not return to the sign-in screen"; fail=1; fi
+else
+  echo "::error::'Create account' not found on the sign-in screen"; fail=1
+fi
 
 adb shell screencap -p /sdcard/screen.png && adb pull /sdcard/screen.png screen.png > /dev/null 2>&1 || true
 adb logcat -d > logcat.txt

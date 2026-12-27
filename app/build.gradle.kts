@@ -52,12 +52,12 @@ fun supabaseProjectUrl(raw: String): String =
 
 android {
     namespace = "com.myclinic.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.myclinic.app"
         minSdk = 29
-        targetSdk = 35
+        targetSdk = 36
         // Each GitHub build gets a higher number, as the Play Store requires.
         val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionCode = build

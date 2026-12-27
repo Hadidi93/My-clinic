@@ -7,9 +7,9 @@ identity check, and the privacy policy (docs/PRIVACY_POLICY.md) reviewed.
 > ⚠️ Real patient data only after the legal steps in docs/COMPLIANCE.md and
 > the production Supabase project (section 6 below) are done.
 
-> ⛔ **Before the first upload:** since 31 August 2026 Google only accepts new
-> apps made for **Android 16** (API level 36). The app is still made for
-> Android 15 (`targetSdk = 35`); that update has to come first.
+> Google raises the Android version that new apps must be made for every year.
+> Since 31 August 2026 it is Android 16 (API level 36), which the app uses
+> (`targetSdk = 36`). Android 17 is expected from August 2027.
 
 Texts and pictures for the store page are in the `store` folder.
 

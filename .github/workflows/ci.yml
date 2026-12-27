@@ -193,11 +193,16 @@ jobs:
           .github/scripts/annotate-errors.sh build.log
           grep -E "error:" build.log | head -20 | sed 's/^/::error::/' || true
 
-  # Starts the app on an Android emulator and fails if it crashes on launch.
+  # Starts the app on Android emulators and fails if it crashes on launch:
+  # Android 14 (34) and the version the app is made for, Android 16 (36).
   launch-smoke-test:
     needs: android
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 36]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -220,7 +225,7 @@ jobs:
       - name: Launch the app on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           disable-animations: true
@@ -231,7 +236,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: launch-smoke-test-log
+          name: launch-smoke-test-log-${{ matrix.api }}
           path: |
             logcat.txt
             screen.png
