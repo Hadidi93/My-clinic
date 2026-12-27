@@ -55,7 +55,12 @@ if screen_has "Your email is verified"; then echo "OK: 'email verified, please s
 echo "== 4. Back button: from 'create account' back to signing in, not out of the app"
 SIGN_UP="New here? Create an account"
 # The text may be below the edge of a small screen.
-screen_has "$SIGN_UP" || { adb shell input swipe 500 1200 500 400 300; sleep 2; }
+IFS=x read -r W H < <(adb shell wm size | tail -1 | grep -oE "[0-9]+x[0-9]+")
+for _ in 1 2 3 4; do
+  screen_has "$SIGN_UP" && break
+  adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 3)) 400
+  sleep 2
+done
 if screen_has "$SIGN_UP"; then
   read -r X Y < <(python3 - "$SIGN_UP" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
@@ -72,10 +77,12 @@ PY
   adb shell input keyevent KEYCODE_BACK
   sleep 5
   check_crash "back button"
-  if screen_has "$SIGN_UP"; then echo "OK: back returned to signing in."; else
+  # Back at the top of the screen, "Create account" may be out of sight again.
+  if screen_has "$SIGN_UP" || screen_has "Forgot"; then echo "OK: back returned to signing in."; else
     echo "::error::Back did not return to the sign-in screen"; fail=1; fi
 else
   echo "::error::'Create account' not found on the sign-in screen"; fail=1
+  echo "Screen ${W}x${H} shows:"; grep -oE 'text="[^"]+"' ui.xml
 fi
 
 adb shell screencap -p /sdcard/screen.png && adb pull /sdcard/screen.png screen.png > /dev/null 2>&1 || true
