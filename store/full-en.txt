@@ -1,32 +1,13 @@
-My Clinic helps doctors keep their patients' records, appointments and prescriptions in one place, in Arabic and English.
+My Clinic keeps your patients' records, appointments and prescriptions in one place, in Arabic and English.
 
-My Clinic is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. It is a record-keeping tool for licensed doctors and their staff. It does not replace professional judgement. Patients should always ask a doctor or another healthcare professional for medical advice, diagnosis or treatment.
+• Patient files with history, investigations, operations, photos and a timeline
+• Allergies always shown at the top
+• Prescriptions and reports on your own paper, to print or share
+• Appointments, reminders and visit fees
+• Consults and referrals: you choose what a colleague sees, and for how long
+• A separate secretary account that can't open the medical file
+• Works without internet
 
-FOR DOCTORS
-• Patient files: history, examination, investigations, operations, follow-up, photos and PDFs
-• Allergies always shown at the top of the file
-• A timeline of everything that happened to the patient
-• Prescriptions and medical reports on your own paper, to print or share as a PDF
-• Appointments, with WhatsApp reminders you send yourself
-• Hospital admissions and upcoming operations
-• A simple record of visit fees and what is still owed. The app does not take payments
-• Works without internet and updates when you are connected again
+Private by design: encrypted data, app lock, blocked screenshots and a log of who opened each file. No ads and no tracking.
 
-WITH COLLEAGUES
-• Ask a colleague for an opinion and choose which parts of the file they see, and for how long
-• Refer a patient, or care for a patient together
-• Send investigation requests to a lab or radiology department and receive the results
-
-FOR SECRETARIES
-• A separate account to book visits and record payments, without seeing the medical file
-
-PRIVACY
-• Accounts are for professionals; an administrator checks each doctor's licence
-• Data is encrypted while it is sent and where it is stored
-• App lock with fingerprint, face or phone PIN
-• Screenshots of patient screens are blocked
-• An access log shows who opened a file, and when
-• Notifications never contain patient details
-• No ads and no tracking
-
-This app is for healthcare professionals. It is not for patients, and it is not for emergencies.
+For licensed doctors and their staff only. My Clinic is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Patients should always ask a healthcare professional for medical advice, diagnosis or treatment.

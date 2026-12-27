@@ -72,7 +72,7 @@ it, but that takes days.
    - **Target audience:** 18 and over.
    - **Health apps:** under *Medical*, tick **Healthcare Services and Management**
      (health records, appointments, billing). Not a regulated medical device; the
-     required sentence about that is at the top of the store description.
+     required sentence about that is at the end of the store description.
    - **Data safety:** use the answers in section 5.
 3. **Store listing**, category *Medical*. Copy from the `store` folder:
    | Field | English | Arabic (*Manage translations → Arabic*) |
