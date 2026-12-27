@@ -239,3 +239,42 @@ jobs:
             paper-test.txt
             paper-pictures/
           retention-days: 14
+
+  # Puts the newest test app on one public page that never moves and needs no
+  # GitHub account: https://github.com/Hadidi93/My-clinic/releases/tag/test-app
+  # Only after the Android and database checks passed, and never for pull requests.
+  publish-test-app:
+    needs: [android, launch-smoke-test, database-security]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/claude/healthcare-android-app-x7cmgg'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # to change that page; no other job can
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: my-clinic-debug-apk
+          path: app-apk
+      - name: Update the download page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          title="My Clinic test app 1.0.$GITHUB_RUN_NUMBER"
+          mv app-apk/*.apk my-clinic-test.apk
+          cat > notes.md <<'NOTES'
+          **For testing with made-up patients only. Do not enter real patients.**
+
+          On your Android phone, tap **my-clinic-test.apk** below, then open the downloaded file to install it over the old version.
+
+          **للتجربة بمرضى وهميين فقط. لا تُدخل بيانات مرضى حقيقيين.**
+
+          من هاتف أندرويد، اضغط على **my-clinic-test.apk** بالأسفل ثم افتح الملف لتثبيته فوق النسخة القديمة.
+          NOTES
+          if gh release view test-app > /dev/null 2>&1; then
+            gh release upload test-app my-clinic-test.apk --clobber
+            gh release edit test-app --title "$title" --notes-file notes.md --prerelease
+          else
+            gh release create test-app my-clinic-test.apk --target "$GITHUB_SHA" --title "$title" --notes-file notes.md --prerelease
+          fi

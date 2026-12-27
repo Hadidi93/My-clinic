@@ -229,6 +229,8 @@ if you want real phone notifications; everything else works without it.
 - **Database security tests:** need a local PostgreSQL 15+ install:
   `PGHOST=localhost PGUSER=postgres supabase/tests/run_local.sh`
 - Both also run automatically on GitHub for every push (the **Actions** tab).
+  The newest test app that passed its checks is always at
+  https://github.com/Hadidi93/My-clinic/releases/tag/test-app (no sign-in needed).
   Each run also produces a downloadable debug APK under **Artifacts**. To have
   that APK talk to your Supabase project, add repository secrets
   `SUPABASE_URL` and `SUPABASE_ANON_KEY` (GitHub → Settings → Secrets and
