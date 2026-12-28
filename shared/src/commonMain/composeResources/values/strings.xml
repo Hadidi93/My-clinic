@@ -838,7 +838,7 @@
     <string name="about_test">Test version</string>
     <string name="about_test_help">For trying the app with made-up patients only. Do not enter real patients.</string>
     <string name="about_support">Help and support</string>
-    <string name="about_support_help">If something goes wrong, copy these details and send them with your question. They show only the app version and your phone, nothing about you or your patients.</string>
+    <string name="about_support_help">If something goes wrong, copy these details and send them with your question. They show only the app version and your phone, nothing about you or your patients. Never send patient details by email.</string>
     <string name="about_copy">Copy details for support</string>
     <string name="about_copied">Copied</string>
     <string name="about_medical">Medical notice</string>

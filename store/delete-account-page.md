@@ -5,7 +5,7 @@
 
 **In the app:** Profile → **Delete my profile**.
 
-**Without the app:** write to **[support email]** from the email address of your
+**Without the app:** write to **myclinicapp.help@gmail.com** from the email address of your
 account, with the subject "Delete my account". We answer within [30 days].
 
 **Deleted:** your login, name, email, phone number, photo and licence documents.

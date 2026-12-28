@@ -15,7 +15,7 @@ data class AppInfo(
 
 /** Shown on the About screen; what isn't decided yet (null) is left out. */
 object AppContact {
-    val supportEmail: String? = null
+    val supportEmail: String? = "myclinicapp.help@gmail.com"
     val privacyPolicyUrl: String? = null
     val termsUrl: String? = null
 }

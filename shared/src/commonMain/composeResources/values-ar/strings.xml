@@ -878,7 +878,7 @@
     <string name="about_test">نسخة تجريبية</string>
     <string name="about_test_help">لتجربة التطبيق بمرضى وهميين فقط. لا تُدخل بيانات مرضى حقيقيين.</string>
     <string name="about_support">المساعدة والدعم</string>
-    <string name="about_support_help">إذا واجهت مشكلة، انسخ هذه التفاصيل وأرسلها مع سؤالك. تعرض إصدار التطبيق ونوع هاتفك فقط، ولا شيء عنك أو عن مرضاك.</string>
+    <string name="about_support_help">إذا واجهت مشكلة، انسخ هذه التفاصيل وأرسلها مع سؤالك. تعرض إصدار التطبيق ونوع هاتفك فقط، ولا شيء عنك أو عن مرضاك. لا ترسل أبدًا بيانات المرضى بالبريد الإلكتروني.</string>
     <string name="about_copy">نسخ التفاصيل للدعم</string>
     <string name="about_copied">تم النسخ</string>
     <string name="about_medical">تنبيه طبي</string>

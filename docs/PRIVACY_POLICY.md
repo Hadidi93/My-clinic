@@ -9,7 +9,7 @@
 My Clinic is a tool for **licensed doctors and approved lab/radiology staff** to
 keep patient records, request investigations, and consult colleagues. It is
 operated by **[your name or clinic/company name]**, [address], email
-**[contact email]** ("we").
+**myclinicapp.help@gmail.com** ("we").
 
 ## 1. Who this applies to
 - **Doctors and staff** who create an account in the app.
@@ -70,11 +70,11 @@ Our servers are in the EU. [State the legal basis / PDPC permit for the
 cross-border transfer here.]
 
 ## 6. Your rights
-Patients can ask their doctor, or us at [contact email], to see, correct or
+Patients can ask their doctor, or us at myclinicapp.help@gmail.com, to see, correct or
 obtain a copy of their data, to know who accessed it, or to withdraw consent
 for future sharing. Medical records may have to be kept for a minimum period
 by law even if deletion is requested. Users can delete their account
-in the app (Profile → Delete my profile) or by writing to [contact email].
+in the app (Profile → Delete my profile) or by writing to myclinicapp.help@gmail.com.
 This removes their login and personal details. Their patients' medical records
 are kept locked for as long as the law requires, and can't be opened in the app. You can also complain to the Egyptian Personal
 Data Protection Center (PDPC).
